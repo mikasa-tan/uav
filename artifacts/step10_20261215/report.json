@@ -1,0 +1,58 @@
+{
+  "head": "bfda51284c8c1b476043255a8145ef925a3778a5",
+  "target": "B T2",
+  "stage": "DEVELOPMENT",
+  "offline": "PASS",
+  "review": "APPROVE_OFFLINE_ONLY",
+  "closed_loop": "BLOCKED",
+  "new_sitl": "NOT_RUN",
+  "approval": false,
+  "step8": "FAIL",
+  "ssh": "NOT_RUN",
+  "formal": "NOT_READY",
+  "tests": {
+    "planning": 98,
+    "supervisor": 17,
+    "governance": 8,
+    "skipped": 1
+  },
+  "development_source": "v7_stage_G_20261212/T2_run04",
+  "legacy_ulog_close": "NOT_RECORDED",
+  "t2_truth_window": false,
+  "static_audit": {
+    "maps_checked": 297,
+    "curves_checked": 594,
+    "max_map_age_s": 0.42600000000000193,
+    "observed_center_world": [
+      0.992007,
+      0.017253,
+      1.08189
+    ],
+    "obstacle": {
+      "model": "stage_G_static_wall",
+      "center_world": [
+        0.9920067171614988,
+        0.017252590698921703,
+        1.0818863501037075
+      ],
+      "size": [
+        0.3,
+        0.6,
+        2.0
+      ],
+      "static": true
+    },
+    "sample_count": 59201,
+    "minimum_clearance_m": 0.2983236228949224,
+    "first_truth_s": 88.739,
+    "last_truth_s": 150.815,
+    "begin_s": 91.62,
+    "end_s": 150.82
+  },
+  "evidence": [
+    "review.md",
+    "final.log",
+    "inputs.sha256",
+    "README.md"
+  ]
+}

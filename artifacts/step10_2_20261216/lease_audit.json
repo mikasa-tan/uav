@@ -1,0 +1,83 @@
+{
+  "bag_end": 128.381,
+  "goal": 68.808,
+  "clock_backsteps": 0,
+  "modes": [
+    [
+      66.217,
+      "OFFBOARD"
+    ],
+    [
+      85.537,
+      "AUTO.LAND"
+    ]
+  ],
+  "releases_after_goal": 595,
+  "committed": 153,
+  "ordinary": 153,
+  "release_to_permit_publish_complete_ros_ms": {
+    "n": 153,
+    "p50": 9.000000000000341,
+    "p95": 18.999999999991246,
+    "p99": 23.439999999998772,
+    "max": 64.99999999999773
+  },
+  "ros_commits_over_100ms": 0,
+  "release_events": 595,
+  "uncommitted_release_events": 442,
+  "statuses": {
+    "REJECTED": 442,
+    "UNCHANGED_CANDIDATE": 153
+  },
+  "rejects": {
+    "candidate_start_missed": 1,
+    "executor_ack_missing_for_continuation": 1,
+    "execution_chain_broken:executor_ack_missing_for_continuation": 440
+  },
+  "activated": 152,
+  "ordinary_activated": 152,
+  "missing_c2": [],
+  "c2_max": [
+    2.1094237467877974e-15,
+    3.552713678800501e-15,
+    7.784398126098324e-14
+  ],
+  "axis_control_bounds_vaj": [
+    0.16794324259485277,
+    0.12570681898792882,
+    0.1700000000000341
+  ],
+  "invalid_position_commands": 0,
+  "outside_lease_commands": 0,
+  "missing_activation_commands": 0,
+  "command_stamp_before_status_stamp": [],
+  "activation_delay_ms": {
+    "n": 152,
+    "p50": 2.0000009999989743,
+    "p95": 4.000001000008524,
+    "p99": 4.4900010000108725,
+    "max": 5.000001000013299
+  },
+  "gaps_over_1us": 0,
+  "max_abs_slot_gap_s": 0.0,
+  "full_observed_ordinary_lease_fraction_first_activation_slot_to_bag_end": 0.25640593106971177,
+  "actual_output_span_lease_fraction": 1,
+  "callback_start_through_commit_ms": {
+    "n": 153,
+    "p50": 14.22823801112827,
+    "p95": 20.64566699846182,
+    "p99": 24.846357480855623,
+    "max": 38.69060298893601
+  },
+  "formal_wall_release_to_commit": "NOT_RECORDED for ROS Timer: wall_expected defaults to callback entry",
+  "missed_ros_releases_from_evaluation_intervals": 0,
+  "published_with_solver": 0,
+  "solver_attempted": 0,
+  "reference_generation_ms": {
+    "n": 153,
+    "p50": 5.893078006920405,
+    "p95": 8.71174659114331,
+    "p99": 9.353971757809626,
+    "max": 10.286365999490954
+  }
+}

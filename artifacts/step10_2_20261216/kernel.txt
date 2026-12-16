@@ -1,0 +1,1 @@
+Dec 16 10:20:54 hanning-QNLXS kernel: [88937.109605] gzserver[123761]: segfault at 1 ip 0000000000000001 sp 00007ffd6365a8e8 error 14

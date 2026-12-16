@@ -1,0 +1,12 @@
+{
+  "stage": "DEVELOPMENT",
+  "transitions": [],
+  "manifest_sha256": "9b156792e18a724d6a0923bcd62d7b32babdc210769c1addc4cb41bb2fc1dd6f",
+  "freeze": "INCOMPLETE",
+  "D_cert": "NOT_CREATED",
+  "D_test": "NOT_CREATED",
+  "formal_access": "NOT_PROVISIONED",
+  "candidates": [],
+  "external_sealed_storage": "NOT_VERIFIED",
+  "unknown_history": "QUARANTINE"
+}

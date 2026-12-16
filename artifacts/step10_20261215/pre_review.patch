@@ -1,0 +1,339 @@
+diff --git a/tools/sitl_report.py b/tools/sitl_report.py
+index 33d7612..b05468b 100644
+--- a/tools/sitl_report.py
++++ b/tools/sitl_report.py
+@@ -25,7 +25,7 @@ def config_files(folder):
+              TOOLS/'sitl_ulog.py', ROOT/'tools/sitl_stage_g.py', ROOT/'tools/sitl.py', external, PX4/'launch/posix_sitl.launch',
+              TOOLS.parent/'launch/stage_G_tracking_sitl.launch', HISTORY/'truth_geometry.py',
+              TOOLS/'stage_G_mission.py', TOOLS/'stage_G_launch.sh', TOOLS/'today_sitl_capture.sh',
+-             TOOLS/'stage_G_env.bash', TOOLS/'today_sitl_collect_ulog.sh', TOOLS/'stage_G_analyze.py',
++             TOOLS/'stage_G_env.bash', TOOLS/'today_sitl_collect_ulog.sh', TOOLS/'stage_G_analyze.py', TOOLS/'stage_G_static.py',
+              TOOLS.parent/'models/iris2_imu_bias_check/model.sdf', folder/'bin/gzserver', folder/'commands.json',folder/'launch_config.json']
+     return files
+ 
+@@ -128,6 +128,28 @@ def assess(run, fp, scenario, errors=None):
+         'tracking': lambda: analysis['actual_tracking_position_error_m']['n'] == analysis['tracking_output_count']
+                     and math.isfinite(analysis['actual_tracking_position_error_m']['p95']),
+     }
++    if scenario == 'T2':
++        audit = analysis.get('static_audit', {})
++        if isinstance(audit, dict) and audit.get('error'):
++            errors.append(dict(source='stage_G_static', message=str(audit['error']),
++                               traceback=audit.get('traceback')))
++        def static_wall():
++            obstacle, = scene['obstacles']
++            actual, = truth['obstacles']
++            return (obstacle == audit['obstacle'] and obstacle['static'] is True
++                    and actual['model'] == obstacle['model'] == 'stage_G_static_wall'
++                    and obstacle['size'] == [.3,.6,2.] and truth['unexpected_models'] == []
++                    and truth['sample_count'] == audit['sample_count'] > 0
++                    and min(actual['minimum_clearance_m'], truth['minimum_sample_clearance_m'],
++                            audit['minimum_clearance_m']) > 0
++                    and contacts['message_count'] > 0)
++        tests['t2_wall'] = static_wall
++        tests['t2_permit_maps'] = lambda: (
++            audit['permit_ids'] == sorted(integrity['permit_ids'])
++            and len(audit['permit_ids']) == audit['curves_checked'] >= audit['maps_checked'] > 0
++            and 0 <= audit['max_map_age_s'] <= 1.)
++        tests['t2_truth_window'] = lambda: (
++            audit['first_truth_s'] <= audit['begin_s'] < audit['end_s'] <= audit['last_truth_s'])
+     if scenario.startswith('T3'):
+         tests['generator'] = lambda: (evidence(fp/'generator_config.json',errors)['seed']==42 and
+             evidence(fp/'generator_graph.json',errors)['forbidden_subscribers']=={})
+diff --git a/tools/test_sitl.py b/tools/test_sitl.py
+index 3f2955b..f1d544c 100644
+--- a/tools/test_sitl.py
++++ b/tools/test_sitl.py
+@@ -38,11 +38,43 @@ class Offline(unittest.TestCase):
+             self.assertEqual(json.loads(out.getvalue())['state'], 'INTERRUPTED')
+ 
+     def test_existing_development_reports(self):
+-        for case, expected in [('T2_run04', True), ('T3_run04', True), ('T3_run03', False)]:
++        for case, expected in [('T3_run04', True), ('T3_run03', False)]:
+             run = sitl.HISTORY/case
+             checks = stage.assess(run, sitl.HISTORY/(case+'_fingerprint'), case[:2])
+             self.assertEqual(all(checks.values()), expected, checks)
+ 
++    def test_t2_requires_wall_and_permit_map_replay(self):
++        run = sitl.HISTORY/'T2_run04'
++        fp = sitl.HISTORY/'T2_run04_fingerprint'
++        checks = stage.assess(run, fp, 'T2')
++        # Historical legacy checks must still pass, but no new audit was recorded.
++        self.assertEqual({k for k,v in checks.items() if not v},
++                         {'t2_wall', 't2_permit_maps', 't2_truth_window'})
++        truth = sitl.read(run/'truth_geometry.json')
++        ids = sitl.read(run/'integrity.json')['permit_ids']
++        audit = dict(permit_ids=ids, curves_checked=len(ids), maps_checked=1, max_map_age_s=.2,
++                     obstacle=sitl.read(fp/'scenario.json')['obstacles'][0],
++                     sample_count=truth['sample_count'], minimum_clearance_m=.29,
++                     first_truth_s=1., begin_s=2., end_s=3., last_truth_s=4.)
++        def evaluate(**changes):
++            def load(path, errors):
++                obj = sitl.read(path)
++                if path.name == 'stage_G_analysis.json':
++                    obj['static_audit'] = dict(audit, **changes)
++                return truth if path.name == 'truth_geometry.json' else obj
++            with patch.object(stage, 'evidence', side_effect=load):
++                return stage.assess(run, fp, 'T2')
++        self.assertTrue(all(evaluate().values()))
++        self.assertFalse(evaluate(permit_ids=ids[:-1])['t2_permit_maps'])
++        self.assertFalse(evaluate(max_map_age_s=1.1)['t2_permit_maps'])
++        self.assertFalse(evaluate(last_truth_s=2.995)['t2_truth_window'])
++        self.assertFalse(evaluate(minimum_clearance_m=-.1)['t2_wall'])
++        truth['obstacles'][0]['model'] = 'ghost'
++        self.assertFalse(evaluate()['t2_wall'])
++        truth['obstacles'][0]['model'] = 'stage_G_static_wall'
++        truth['sample_count'] = 0
++        self.assertFalse(evaluate(sample_count=0)['t2_wall'])
++
+     def test_bad_capture_and_missing_activations(self):
+         def load(path, errors):
+             obj = sitl.read(path)
+diff --git a/src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/static_free_space.py b/src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/static_free_space.py
+index 70313ae..0752b04 100644
+--- a/src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/static_free_space.py
++++ b/src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/static_free_space.py
+@@ -285,6 +285,9 @@ class FreeGrid:
+     def verify(self, spans, points):
+         # Exact content key, scoped to this immutable map object; no tolerance-based safety reuse.
+         spans=list(spans)
++        if not spans:
++            self.last_verify_detail=None
++            return False, 'static_empty_spans'
+         key=(np.asarray(points).shape,np.asarray(points,dtype=float).tobytes(),
+              tuple((np.asarray(m).shape,np.asarray(m,dtype=float).tobytes(),None if t is None else (np.asarray(t).shape,np.asarray(t,dtype=float).tobytes())) for m,t in spans))
+         self.last_verify_detail=None
+diff --git a/src/dynamic_obstacle_sim/tools/stage_G_analyze.py b/src/dynamic_obstacle_sim/tools/stage_G_analyze.py
+index fc290b3..12c802c 100644
+--- a/src/dynamic_obstacle_sim/tools/stage_G_analyze.py
++++ b/src/dynamic_obstacle_sim/tools/stage_G_analyze.py
+@@ -123,6 +123,14 @@ def analyze(run):
+     losses.append(float(np.mean((vel[mask]-c[mask,4:7])**2)) if mask.any() else float('inf'))
+    result['velocity_response_fit']=dict(best_lag_s=float(np.argmin(losses)*.005),mse=min(losses),note='Descriptive velocity shift fit over 0..500ms; includes controller dynamics, not network latency')
+   result['ulog_required_streams']=counts(streams)
++ if result['scenario'].get('name') == 'T2':
++  try:
++   from stage_G_static import audit
++   result['static_audit']=audit(run,scenario.parent,result['scenario'],min(m[:,0]),max(m[:,0]),result['cycles'])
++  except Exception as exc:
++   import traceback
++   result['static_audit']=dict(error=str(exc),traceback=traceback.format_exc())
++   traceback.print_exc()
+  result['physical_collision_proof']='NOT_RECORDED: no contact sensor; Gazebo/ULog poses retained for geometry reconstruction'
+  return result
+ if __name__=='__main__':
+diff --git a/src/dynamic_obstacle_sim/tools/stage_G_static.py b/src/dynamic_obstacle_sim/tools/stage_G_static.py
+new file mode 100644
+index 0000000..72e5722
+--- /dev/null
++++ b/src/dynamic_obstacle_sim/tools/stage_G_static.py
+@@ -0,0 +1,149 @@
++"""Offline T2 fixture and static certificate replay. Never imported by the planner."""
++from collections import defaultdict
++import json
++import xml.etree.ElementTree as ET
++
++import numpy as np
++import yaml
++from scipy.spatial.transform import Rotation
++
++from dynamic_obstacle_sim.candidate_refiner import span_matrices
++from dynamic_obstacle_sim.collision_monitor import Spline
++from dynamic_obstacle_sim.static_free_space import FreeGrid, require_raw_depth
++
++WALL = 'stage_G_static_wall'
++PREFIX = '/ego_shadow/dynamic_candidate_refiner/'
++
++
++def require(ok, reason):
++    if not ok:
++        raise ValueError(reason)
++
++
++def xyz(p):
++    return p.x, p.y, p.z
++
++
++def fixture(fp, scene):
++    wall, = scene['obstacles']
++    model, = ET.parse(fp/'scenario.sdf').findall('model')
++    size = model.findtext('link/collision/geometry/box/size')
++    require(model.get('name') == wall['model'] == WALL and model.findtext('static') == 'true'
++            and wall['static'] is True and list(map(float, size.split())) == wall['size'] == [.3,.6,2.]
++            and not model.findall('.//pose'), 'unexpected T2 collision geometry')
++    tf = yaml.safe_load((fp/'frame_alignment.yaml').read_text())
++    require(tf['header']['frame_id'] == 'map' and tf['child_frame_id'] == 'world', 'alignment frames')
++    t = tf['transform']
++    rotation = Rotation.from_quat([t['rotation'][k] for k in 'xyzw'])
++    center = np.array(wall['center_world'], dtype=float)
++    mapped = rotation.apply(center) + [t['translation'][k] for k in 'xyz']
++    require(center.shape == (3,) and np.allclose(mapped, [1.,0.,1.], atol=1e-6, rtol=0),
++            'wall not at T2 conflict point')
++    return center
++
++
++def observe_wall(msg):
++    require(msg.name.count(WALL) == msg.name.count('iris') == 1, 'missing or duplicate T2 body')
++    pose = msg.pose[msg.name.index(WALL)]
++    q = pose.orientation
++    require(all(abs(x) <= 1e-6 for x in xyz(q)) and abs(abs(q.w)-1) <= 1e-6, 'rotated wall')
++    return xyz(pose.position)
++
++
++def check_probe(grid):
++    # Check inside the known box, not the crop boundary or another object along the route.
++    probe = np.linspace([.9,0.,1.2], [1.1,0.,1.2], 4)
++    lo, hi = grid.indices(probe)
++    require(np.all(lo >= grid.padding) and np.all(hi < grid.shape-grid.padding), 'wall outside crop')
++    require(not grid.free_box(lo, hi), 'no blocking voxel at T2 wall')
++    ok, reason = grid.verify([(np.eye(4), None)], probe)
++    require(not ok and reason == 'static_intersects_occupied_or_boundary'
++            and grid.last_verify_detail['layer'] in ('collision_mask', 'occupied'),
++            'wall probe not rejected by occupancy')
++
++
++def replay_maps(bag, permits, curves, params, cycles):
++    require(permits and set(permits) == set(curves), 'trajectory/permit roster')
++    require(params['require_static'] is True and params['planning_frame'] == 'map'
++            and params['alignment_confirmed'] is True and params['robot_radius'] == .4
++            and params['static_margin'] == .1 and params['max_map_age'] == 1., 'static configuration')
++    published = [item for item in cycles if item['published']]
++    committed = {item['candidate_id']: (item['final_map_id'], item['final_map_revision'])
++                 for item in published}
++    require(len(published) == len(permits) and set(committed) == set(permits),
++            'commit/permit roster')
++    needed = defaultdict(list)
++    for cid, permit in permits.items():
++        require(permit.map_id == params['alignment_map_id'] and permit.header.frame_id == 'map',
++                'permit map identity')
++        require(committed[cid] == (permit.map_id, permit.map_revision), 'commit/permit map mismatch')
++        needed[permit.map_id, permit.map_revision].append(cid)
++    ages, seen = [], set()
++    for _, msg, _ in bag.read_messages(topics=['/ego_shadow/collision_snapshot']):
++        key = (msg.map_id, msg.revision)
++        if key not in needed:
++            continue
++        require(key not in seen, 'ambiguous map revision')
++        seen.add(key)
++        require_raw_depth(msg)
++        grid = FreeGrid(msg, params['robot_radius'], params['static_margin'])
++        check_probe(grid)
++        for cid in needed[key]:
++            p, curve = permits[cid], curves[cid]
++            stamp = p.header.stamp.to_sec()
++            require(not grid.freshness(stamp, params['max_map_age']), 'stale or future permit map')
++            require(curve.p == 3 and abs(curve.start-p.start_time.to_sec()) <= 1e-8
++                    and abs(curve.end-p.end_time.to_sec()) <= 1e-8, 'permit time mismatch')
++            ok, reason = grid.verify(span_matrices(curve), curve.points)
++            require(ok, f'candidate {cid} on map {key}: {reason}')
++            ages.append(stamp-grid.stamp)
++    require(seen == set(needed), 'missing permit map revision')
++    return dict(permit_ids=sorted(permits), maps_checked=len(seen), curves_checked=len(ages),
++                max_map_age_s=max(ages))
++
++
++def audit(run, fp, scene, begin, end, cycles):
++    import rosbag
++    center = fixture(fp, scene)
++    config = yaml.safe_load((run/'params_ego_shadow.yaml').read_text())
++    params = config['dynamic_candidate_refiner']
++    require(config['planner']['grid_map']['external_collision'] is True
++            and params['map_topic'] == '/ego_shadow/collision_snapshot', 'collision input configuration')
++    permits, curves, positions = {}, {}, []
++    first = last = observed = None
++    topics = ['/gazebo/model_states', PREFIX+'trajectory', PREFIX+'execution_permit']
++    with rosbag.Bag(str(run/'scene.bag')) as bag:
++        for topic, m, t in bag.read_messages(topics=topics):
++            if topic.endswith('/trajectory'):
++                require(m.traj_id not in curves, 'duplicate trajectory')
++                curves[m.traj_id] = Spline(m.order, m.knots, [xyz(p) for p in m.pos_pts],
++                                           m.start_time.to_sec(), m.traj_id)
++            elif topic.endswith('/execution_permit'):
++                if not m.revoked:
++                    require(m.candidate_id not in permits, 'duplicate permit')
++                    permits[m.candidate_id] = m
++            else:
++                stamp = t.to_sec()
++                if first is None:
++                    first = stamp
++                last = stamp
++                wall = observe_wall(m)
++                if observed is None:
++                    # ModelStates rounds the requested spawn pose. This is an identity
++                    # check only; compute clearance using the measured pose below.
++                    require(np.allclose(wall, center, atol=1e-5, rtol=0), 'wall pose mismatch')
++                    observed = wall
++                require(wall == observed, 'wall moved')
++                if begin <= stamp <= end:
++                    positions.append(xyz(m.pose[m.name.index('iris')].position))
++        maps = replay_maps(bag, permits, curves, params, cycles)
++    require(positions and end > begin, 'no T2 evaluation window')
++    offsets = np.array(positions)-observed
++    half = np.array(scene['obstacles'][0]['size'])/2
++    clearance = np.linalg.norm(np.maximum(abs(offsets)-half, 0), axis=1) - .5
++    require(offsets[0,0] < -half[0] and offsets[-1,0] > half[0]
++            and np.any(abs(offsets[:,0]) <= half[0]) and np.all(clearance > 0),
++            'no observed clear crossing of wall plane')
++    return dict(**maps, observed_center_world=observed, obstacle=scene['obstacles'][0], sample_count=len(positions),
++                minimum_clearance_m=float(clearance.min()), first_truth_s=first, last_truth_s=last,
++                begin_s=float(begin), end_s=float(end))
+diff --git a/src/dynamic_obstacle_sim/tests/test_t2_static.py b/src/dynamic_obstacle_sim/tests/test_t2_static.py
+new file mode 100644
+index 0000000..7b86823
+--- /dev/null
++++ b/src/dynamic_obstacle_sim/tests/test_t2_static.py
+@@ -0,0 +1,54 @@
++import unittest
++from pathlib import Path
++import sys
++from types import SimpleNamespace as Obj
++
++import numpy as np
++
++from dynamic_obstacle_sim.static_free_space import FreeGrid
++from test_static_free_space import message
++
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
++
++
++class StaticGate(unittest.TestCase):
++    def test_no_spans_is_not_a_certificate(self):
++        g = FreeGrid(message(), .4, .1)
++        self.assertFalse(g.verify(iter(()), np.zeros((4,3)))[0])
++
++    def test_crossing_probe(self):
++        from stage_G_static import check_probe
++        cells = np.zeros((50,40,30), np.int8)
++        with self.assertRaises(ValueError):
++            check_probe(FreeGrid(message(cells), .4, .1))
++        cells[30,20,11] = 100
++        check_probe(FreeGrid(message(cells), .4, .1))
++        with self.assertRaises(ValueError):
++            check_probe(FreeGrid(message(cells,origin=(1.,-4.,-1.)), .4, .1))
++
++    def test_truth_presence_and_pose(self):
++        from stage_G_static import observe_wall
++        m = Obj(name=['iris'], pose=[])
++        with self.assertRaises(ValueError):
++            observe_wall(m)
++        p = Obj(position=Obj(x=1., y=0., z=1.),orientation=Obj(x=0.,y=0.,z=0.,w=1.))
++        m.name = ['iris','stage_G_static_wall']
++        m.pose = [p,p]
++        self.assertEqual(observe_wall(m), (1.,0.,1.))
++        p.orientation.z = .2
++        with self.assertRaises(ValueError):
++            observe_wall(m)
++
++    def test_wrong_commit_and_missing_snapshot(self):
++        from stage_G_static import replay_maps
++        params = dict(require_static=True, planning_frame='map', alignment_confirmed=True,
++                      robot_radius=.4, static_margin=.1, max_map_age=1., alignment_map_id='M')
++        permit = Obj(map_id='M', map_revision=1, header=Obj(frame_id='map'))
++        cycle = dict(published=True, candidate_id=2, final_map_id='M', final_map_revision=3)
++        bag = Obj(read_messages=lambda **kw: [])
++        with self.assertRaisesRegex(ValueError,'commit/permit map mismatch'):
++            replay_maps(bag, {2:permit}, {2:None}, params, [cycle])
++        cycle['final_map_revision'] = 1
++        with self.assertRaisesRegex(ValueError,'missing permit map revision'):
++            replay_maps(bag, {2:permit}, {2:None}, params, [cycle])
