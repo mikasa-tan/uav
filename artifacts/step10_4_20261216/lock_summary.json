@@ -1,0 +1,25 @@
+{
+  "samples": 781,
+  "first": {
+    "time": "2026-12-16T20:13:38.539947+08:00",
+    "state": "RUNNING",
+    "held": true,
+    "owner": "20261216T121338Z-9c255d9219b1",
+    "pid": 6141,
+    "active_bag": false,
+    "closed_bag": false
+  },
+  "last": {
+    "time": "2026-12-16T20:16:55.426140+08:00",
+    "state": "FAILED",
+    "held": false,
+    "owner": "20261216T121338Z-9c255d9219b1",
+    "pid": 6141,
+    "active_bag": false,
+    "closed_bag": true
+  },
+  "max_interval_s": 0.301353,
+  "unexpected": [],
+  "active_bag_samples": 249,
+  "closed_bag_held": 232
+}

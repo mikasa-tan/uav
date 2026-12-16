@@ -62,7 +62,7 @@ def check_probe(grid):
             'wall probe not rejected by occupancy')
 
 
-def replay_maps(bag, permits, curves, params, cycles):
+def replay_maps(bag, permits, curves, params, cycles, *, curve_errors=None):
     require(permits and set(permits) == set(curves), 'trajectory/permit roster')
     require(params['require_static'] is True and params['planning_frame'] == 'map'
             and params['alignment_confirmed'] is True and params['robot_radius'] == .4
@@ -92,58 +92,80 @@ def replay_maps(bag, permits, curves, params, cycles):
             p, curve = permits[cid], curves[cid]
             stamp = p.header.stamp.to_sec()
             require(not grid.freshness(stamp, params['max_map_age']), 'stale or future permit map')
-            require(curve.p == 3 and abs(curve.start-p.start_time.to_sec()) <= 1e-8
-                    and abs(curve.end-p.end_time.to_sec()) <= 1e-8, 'permit time mismatch')
-            ok, reason = grid.verify(span_matrices(curve), curve.points)
-            require(ok, f'candidate {cid} on map {key}: {reason}')
+            try:
+                require(curve.p == 3 and abs(curve.start-p.start_time.to_sec()) <= 1e-8
+                        and abs(curve.end-p.end_time.to_sec()) <= 1e-8, 'permit time mismatch')
+                ok, reason = grid.verify(span_matrices(curve), curve.points)
+                require(ok, reason)
+            except ValueError as exc:
+                if curve_errors is None:
+                    raise
+                curve_errors.append(f'candidate {cid} on map {key}: {exc}')
             ages.append(stamp-grid.stamp)
     require(seen == set(needed), 'missing permit map revision')
-    return dict(permit_ids=sorted(permits), maps_checked=len(seen), curves_checked=len(ages),
+    return dict(permit_ids=sorted(permits), maps_checked=len(seen), curves_checked=len(ages)-len(curve_errors or []),
                 max_map_age_s=max(ages))
 
 
-def audit(run, fp, scene, begin, end, cycles):
-    import rosbag
-    center = fixture(fp, scene)
+def audit_maps(run, bag, cycles):
     config = yaml.safe_load((run/'params_ego_shadow.yaml').read_text())
     params = config['dynamic_candidate_refiner']
     require(config['planner']['grid_map']['external_collision'] is True
             and params['map_topic'] == '/ego_shadow/collision_snapshot', 'collision input configuration')
-    permits, curves, positions = {}, {}, []
+    permits, curves, errors = {}, {}, []
+    for topic, m, _ in bag.read_messages(topics=[PREFIX+'trajectory', PREFIX+'execution_permit']):
+        if topic.endswith('/trajectory'):
+            require(m.traj_id not in curves, 'duplicate trajectory')
+            curves[m.traj_id] = Spline(m.order, m.knots, [xyz(p) for p in m.pos_pts],
+                                       m.start_time.to_sec(), m.traj_id)
+        elif not m.revoked:
+            require(m.candidate_id not in permits, 'duplicate permit')
+            permits[m.candidate_id] = m
+    return dict(replay_maps(bag, permits, curves, params, cycles, curve_errors=errors),
+                curve_errors=errors)
+
+
+def audit_wall(bag, fp, scene, begin, end):
+    center = fixture(fp, scene)
+    positions = []
     first = last = observed = None
-    topics = ['/gazebo/model_states', PREFIX+'trajectory', PREFIX+'execution_permit']
-    with rosbag.Bag(str(run/'scene.bag')) as bag:
-        for topic, m, t in bag.read_messages(topics=topics):
-            if topic.endswith('/trajectory'):
-                require(m.traj_id not in curves, 'duplicate trajectory')
-                curves[m.traj_id] = Spline(m.order, m.knots, [xyz(p) for p in m.pos_pts],
-                                           m.start_time.to_sec(), m.traj_id)
-            elif topic.endswith('/execution_permit'):
-                if not m.revoked:
-                    require(m.candidate_id not in permits, 'duplicate permit')
-                    permits[m.candidate_id] = m
-            else:
-                stamp = t.to_sec()
-                if first is None:
-                    first = stamp
-                last = stamp
-                wall = observe_wall(m)
-                if observed is None:
-                    # ModelStates rounds the requested spawn pose. This is an identity
-                    # check only; compute clearance using the measured pose below.
-                    require(np.allclose(wall, center, atol=1e-5, rtol=0), 'wall pose mismatch')
-                    observed = wall
-                require(wall == observed, 'wall moved')
-                if begin <= stamp <= end:
-                    positions.append(xyz(m.pose[m.name.index('iris')].position))
-        maps = replay_maps(bag, permits, curves, params, cycles)
-    require(positions and end > begin, 'no T2 evaluation window')
+    for _, m, t in bag.read_messages(topics=['/gazebo/model_states']):
+        stamp = t.to_sec()
+        if first is None:
+            first = stamp
+        last = stamp
+        wall = observe_wall(m)
+        if observed is None:
+            # ModelStates rounds the requested pose. Use the measured pose for clearance.
+            require(np.allclose(wall, center, atol=1e-5, rtol=0), 'wall pose mismatch')
+            observed = wall
+        require(wall == observed, 'wall moved')
+        if begin <= stamp <= end:
+            positions.append(xyz(m.pose[m.name.index('iris')].position))
+    require(observed is not None, 'missing T2 model states')
+    result = dict(observed_center_world=observed, obstacle=scene['obstacles'][0],
+                  sample_count=len(positions), first_truth_s=first, last_truth_s=last,
+                  begin_s=float(begin), end_s=float(end))
+    if not positions or end <= begin:
+        return result
     offsets = np.array(positions)-observed
     half = np.array(scene['obstacles'][0]['size'])/2
     clearance = np.linalg.norm(np.maximum(abs(offsets)-half, 0), axis=1) - .5
-    require(offsets[0,0] < -half[0] and offsets[-1,0] > half[0]
-            and np.any(abs(offsets[:,0]) <= half[0]) and np.all(clearance > 0),
-            'no observed clear crossing of wall plane')
-    return dict(**maps, observed_center_world=observed, obstacle=scene['obstacles'][0], sample_count=len(positions),
-                minimum_clearance_m=float(clearance.min()), first_truth_s=first, last_truth_s=last,
-                begin_s=float(begin), end_s=float(end))
+    result['minimum_clearance_m'] = float(clearance.min())
+    result['clear_crossing'] = bool(offsets[0,0] < -half[0] and offsets[-1,0] > half[0]
+                                    and np.any(abs(offsets[:,0]) <= half[0]) and np.all(clearance > 0))
+    return result
+
+
+def audit(run, fp, scene, begin, end, cycles):
+    import rosbag
+    result = {}
+    with rosbag.Bag(str(run/'scene.bag')) as bag:
+        for name, check, args in (
+                ('wall', audit_wall, (bag, fp, scene, begin, end)),
+                ('maps', audit_maps, (run, bag, cycles))):
+            try:
+                result.update(check(*args))
+            except Exception as exc:
+                result.setdefault('errors', {})[name] = f'{type(exc).__name__}: {exc}'
+    return result

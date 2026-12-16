@@ -1,0 +1,40 @@
+clock payload {'n': 3002, 'duplicates': 0, 'backsteps': 0, 'max_gap_ms': 1.0}
+odom {'n': 90, 'duplicates': 0, 'backsteps': 0, 'max_gap_ms': 40.003128} odom=pose True odom=callback True
+callback header {'n': 90, 'duplicates': 0, 'backsteps': 0, 'max_gap_ms': 40.003128}
+future at callback entry [(83.008, 83.014321627), (83.611, 83.61429826), (83.653, 83.65429826), (84.214, 84.214313947)]
+max odom lock_wait_ms 16.140013001859188
+{'bag_ros': 84.186, 'topic': '/ego_shadow/dynamic_candidate_refiner/submission_events', 'event': 'callback_timing', 'callback': 'odom_received', 'start_mono': 88867.667397474, 'end_mono': 88867.667588596, 'wall_ms': 0.19112200243398547, 'thread_cpu_ms': 0.19183599999994527, 'lock_wait_ms': 0.0007199996616691351, 'lock_hold_ms': 0.17449900042265654, 'thread_id': 139984737580800, 'received_ros': 84.185, 'planner_session': 'dbadf13145884567ab1b91e56affe69b', 'clock_epoch': 0, 'input_stamp': 84.182313947, 'input_age_ms': 2.6860530000050176}
+{'bag_ros': 84.219, 'topic': '/ego_shadow/dynamic_candidate_refiner/submission_events', 'event': 'callback_timing', 'callback': 'odom_received', 'start_mono': 88867.701587375, 'end_mono': 88867.701607675, 'wall_ms': 0.0202999945031479, 'thread_cpu_ms': 0.020280999999955363, 'lock_wait_ms': 0.0005370093276724219, 'lock_hold_ms': 0.007675989763811231, 'thread_id': 139984737580800, 'received_ros': 84.214, 'planner_session': 'dbadf13145884567ab1b91e56affe69b', 'clock_epoch': 0, 'input_stamp': 84.214313947, 'input_age_ms': -0.3139469999950961}
+{'bag_ros': 84.253, 'topic': '/ego_shadow/dynamic_candidate_refiner/submission_events', 'event': 'callback_timing', 'callback': 'odom_received', 'start_mono': 88867.735415389, 'end_mono': 88867.735527107, 'wall_ms': 0.11171799269504845, 'thread_cpu_ms': 0.11208799999995467, 'lock_wait_ms': 0.00034800905268639326, 'lock_hold_ms': 0.10307598859071732, 'thread_id': 139984737580800, 'received_ros': 84.253, 'planner_session': 'dbadf13145884567ab1b91e56affe69b', 'clock_epoch': 0, 'input_stamp': 84.246313947, 'input_age_ms': 6.686052999995695}
+839 UNCHANGED_CANDIDATE baseline_passes_static_and_dynamic_checks {'requests': 133, 'accepted': 1, 'rejected': 0, 'ready': True, 'slot_start': 84.19999999999914, 'error': None, 'solver': {'setups': 3, 'updates': 394, 'solves': 381, 'status': 'solved'}}
+840 UNCHANGED_CANDIDATE baseline_passes_static_and_dynamic_checks {'requests': 134, 'accepted': 1, 'rejected': 0, 'ready': True, 'slot_start': 84.29999999999913, 'error': None, 'solver': {'setups': 3, 'updates': 397, 'solves': 384, 'status': 'solved'}}
+841 REJECTED executor_ack_missing_for_continuation {'requests': 134, 'accepted': 1, 'rejected': 0, 'ready': False, 'slot_start': None, 'error': 'odometry_clock_wait_timeout', 'solver': {'setups': 3, 'updates': 400, 'solves': 387, 'status': 'solved'}}
+first recorded AUTO.LAND {'bag_ros': 85.537, 'topic': '/mavros/state', 'header': 85.536, 'mode': 'AUTO.LAND'}
+69.638 693 69.508 5 None
+69.638 694 69.61 6 None
+69.638 695 69.709 7 brake_solver_budget
+69.638 696 69.809 8 None
+74.128 738 74.015 50 None
+74.128 739 74.111 51 None
+74.128 740 74.218 52 brake_solver_budget
+74.128 741 74.308 53 brake_solver_budget
+75.95 756 75.805 68 None
+75.95 757 75.908 69 None
+75.95 758 76.015 70 brake_solver_budget
+75.95 759 76.114 71 None
+77.667 773 77.509 85 None
+77.667 774 77.615 86 None
+77.667 775 77.709 87 brake_solver_budget
+77.667 776 77.81 88 None
+80.636 803 80.507 115 None
+80.636 804 80.606 116 None
+80.636 805 80.707 117 brake_solver_budget
+80.636 806 80.808 118 None
+81.832 815 81.708 127 None
+81.832 816 81.809 128 None
+81.832 817 81.909 129 brake_solver_budget
+81.832 818 82.004 130 None
+83.339 830 83.205 142 None
+83.339 831 83.31 143 None
+83.339 832 83.408 144 brake_solver_budget
+83.339 833 83.509 145 None

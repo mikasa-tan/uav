@@ -1,0 +1,29 @@
+{
+  "run_id": "20261216T121338Z-9c255d9219b1",
+  "components": {
+    "rosmaster": [
+      6292
+    ],
+    "gzserver": [
+      6563
+    ],
+    "px4": [
+      6329
+    ],
+    "mavros_node": [
+      6356
+    ]
+  },
+  "held": true,
+  "status_query": true,
+  "recover_same": true,
+  "report_complete": true,
+  "config_hash": true,
+  "data/scene.bag": true,
+  "data_fingerprint/gazebo_contacts_valid.log.gz": true,
+  "data/integrity.json": true,
+  "data/params_dynamic_traj_server.yaml": true,
+  "data/params_ego_offboard_bridge.yaml": true,
+  "data/params_ego_shadow.yaml": true,
+  "data/params_mavros.yaml": true
+}

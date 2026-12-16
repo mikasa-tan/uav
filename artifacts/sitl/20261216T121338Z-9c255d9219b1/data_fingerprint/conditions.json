@@ -1,0 +1,13 @@
+{
+  "mode": "governed",
+  "xy_p_before": 0.949999988079071,
+  "xy_p_test": 2.0,
+  "hard_thresholds": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "nominal_speed": 0.17,
+  "nominal_acc": 0.17,
+  "nominal_jerk": 0.17
+}

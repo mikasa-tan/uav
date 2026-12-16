@@ -1,0 +1,21 @@
+nav_state [(15.464, 14), (142.828, 18)]
+arming_state [(15.464, 2), (165.748, 1)]
+failsafe [(15.464, 0)]
+landed [(14.648, 1), (17.288, 0), (150.18, 1), (152.036, 0), (163.74, 1)]
+ground_contact [(14.648, 1), (17.296, 0), (149.508, 1), (152.036, 0), (163.068, 1)]
+vehicle_local_position z 148 150.184 0.36162722 0.5582605
+vehicle_local_position z 150.184 152.044 0.14029849 0.3606651
+vehicle_local_position z 152.044 163.744 -0.815366 0.1396535
+vehicle_local_position z 163.744 166 -0.8174527 -0.4221701
+vehicle_local_position vz 148 150.184 0.016059235 0.31371024
+vehicle_local_position vz 150.184 152.044 -0.13562843 0.01523162
+vehicle_local_position vz 152.044 163.744 -0.23848233 -0.11198823
+vehicle_local_position vz 163.744 166 -0.11404554 0.012095407
+vehicle_local_position_groundtruth z 148 150.184 0.1459961 0.1459961
+vehicle_local_position_groundtruth z 150.184 152.044 0.1459961 0.1459961
+vehicle_local_position_groundtruth z 152.044 163.744 0.1459961 0.1459961
+vehicle_local_position_groundtruth z 163.744 166 0.1459961 0.1459961
+vehicle_local_position_groundtruth vz 148 150.184 0.0 0.0
+vehicle_local_position_groundtruth vz 150.184 152.044 0.0 0.0
+vehicle_local_position_groundtruth vz 152.044 163.744 0.0 0.0
+vehicle_local_position_groundtruth vz 163.744 166 0.0 0.0

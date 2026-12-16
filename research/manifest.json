@@ -1,5 +1,5 @@
 {
-  "version": "dev-20261216-1",
+  "version": "dev-20261216-2",
   "synthetic": false,
   "episodes": [
     {
@@ -185,6 +185,29 @@
       "future_sha256": [],
       "fragment_status": "NOT_VERIFIED",
       "scenario_path": "artifacts/sitl/20261216T021828Z-9f1b6d42a95e/data_fingerprint/scenario.json"
+    },
+    {
+      "dataset_role": "D_alloc",
+      "episode_id": "20261216T121338Z-9c255d9219b1",
+      "scene_id": "T2",
+      "classification": "DEVELOPMENT_ONLY",
+      "seed": 42,
+      "seed_namespace": "gazebo-classic",
+      "generator": "stage_G_mission",
+      "generator_version": "bb7b056400d93e25f15e766ab8e7d815fbd17bea",
+      "template_source": "T2",
+      "map_source": "visual_acceptance_room.world",
+      "motion_source": "stage_G_static_wall",
+      "config_path": "artifacts/sitl/20261216T121338Z-9c255d9219b1/config_sha256.json",
+      "config_sha256": "2b11ee4b067f8efed7ee4b6b5ba18065b257eb1be5eed71762d5e00f6a537d9c",
+      "content_path": "artifacts/sitl/20261216T121338Z-9c255d9219b1/data/scene.bag",
+      "content_sha256": "7f013a32938ba2c25d37d2331282e4048cf71a3a403054fedbad8b0a90a38148",
+      "history": "development",
+      "usage_evidence": "artifacts/step10_4_20261216/README.md",
+      "used_for_development": true,
+      "future_sha256": [],
+      "fragment_status": "NOT_VERIFIED",
+      "scenario_path": "artifacts/sitl/20261216T121338Z-9c255d9219b1/data_fingerprint/scenario.json"
     }
   ]
 }

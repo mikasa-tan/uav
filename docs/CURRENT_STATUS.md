@@ -1,5 +1,9 @@
 # 多 Agent 共享知识库 · 当前状态
 
+**2026-12-16 · [Step 10.4 诊断性 T2](../artifacts/step10_4_20261216/README.md)**　A 短时低速 PASS，B 仅本次 governed 短时开发闭环 PASS，C/D/E NOT_RUN。DEVELOPMENT，D_alloc 9 条。Step 8 严格 FAIL，本次九项通过，仅此窗口适用开发许可，SSH NOT_RUN。Step 9 开发治理 PASS，正式 NOT_READY。
+
+**2026-12-16 · [Step 10.3 离线诊断](../artifacts/step10_3_20261216/README.md)**　DEVELOPMENT。诊断增强及报告修复 OFFLINE_PASS，reviewer APPROVE 仅限诊断性复验准备。历史超时主因 NOT_VERIFIED，B 闭环 FAIL。A 仅短时低速 PASS，C/D/E、真实 SSH 与新仿真 NOT_RUN。Step 8 严格 FAIL，上次 T2 不适用许可。
+
 **2026-12-16 · [Step 10.2 验收](../artifacts/step10_2_20261216/README.md)**　A 短时低速 PASS，B 当前闭环 FAIL，C、D、E 均 NOT_RUN。DEVELOPMENT，D_alloc 登记 8 条。Step 8 严格 FAIL，本次不适用开发许可，SSH NOT_RUN。Step 9 开发机制 PASS，正式科研 NOT_READY。
 
 **2026-12-16 · Step 10 首轮 B 静态避障**　[Step 10 首轮证据](../artifacts/step10_20261215/README.md)。A 仅短时低速已有证据。B 离线修复 PASS，当前闭环 BLOCKED，未获新 T2 授权，未启动仿真。历史 T2_run04 的 297 个关联地图版本均拒绝箱内冲突探针，594 条提交重验通过。严格 Step 8 FAIL、开发 CONDITIONAL、SSH NOT_RUN、DEVELOPMENT 和正式 NOT_READY 保持。

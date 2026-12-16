@@ -1,0 +1,38 @@
+{
+  "initial_parameters_match": true,
+  "config_count": 23,
+  "config_mismatches": [],
+  "config_list_sha256": "2b11ee4b067f8efed7ee4b6b5ba18065b257eb1be5eed71762d5e00f6a537d9c",
+  "sources": 0,
+  "executables": 0,
+  "git_diff_same": true,
+  "contact_gzip": 0,
+  "unclosed_bags": [],
+  "ulogs": [
+    [
+      "artifacts/sitl/20261216T121338Z-9c255d9219b1/ros/log/2026-12-16/12_13_58.ulg",
+      15005203,
+      "401dd7b3e959dd893c597ae59319a0351d96addd32ebb379d298460d1941a3a9"
+    ]
+  ],
+  "scene.bag": [
+    105103939,
+    "7f013a32938ba2c25d37d2331282e4048cf71a3a403054fedbad8b0a90a38148"
+  ],
+  "px4.ulg": [
+    15005203,
+    "401dd7b3e959dd893c597ae59319a0351d96addd32ebb379d298460d1941a3a9"
+  ],
+  "stage_G_analysis.json": [
+    965353,
+    "74b914349d408f7bad950b9d6c2ceed1c1acc45739041c87dd684f06398668da"
+  ],
+  "truth_geometry.json": [
+    1179,
+    "9f87088766c5a4c6dacaa8d5f85a13534f2b6c257a1237f45fdd66a56cd6c934"
+  ],
+  "integrity.json": [
+    1108141,
+    "d910ce380ba4fd1b8c42db3dc746bd7637d7cdbe5e3c38823864b35f81e418dc"
+  ]
+}

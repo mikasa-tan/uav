@@ -129,27 +129,41 @@ def assess(run, fp, scenario, errors=None):
                     and math.isfinite(analysis['actual_tracking_position_error_m']['p95']),
     }
     if scenario == 'T2':
-        audit = analysis.get('static_audit', {})
-        if isinstance(audit, dict) and audit.get('error'):
-            errors.append(dict(source='stage_G_static', message=str(audit['error']),
-                               traceback=audit.get('traceback')))
+        audit = analysis.get('static_audit')
+        if not isinstance(audit, dict):
+            audit = {}
+        if audit.get('error') or audit.get('errors') or audit.get('curve_errors'):
+            errors.append(dict(source='stage_G_static', message=str(
+                audit.get('error') or audit.get('errors') or audit.get('curve_errors')),
+                traceback=audit.get('traceback')))
+
         def static_wall():
             obstacle, = scene['obstacles']
             actual, = truth['obstacles']
-            return (obstacle == audit['obstacle'] and obstacle['static'] is True
+            return (obstacle == audit.get('obstacle') and obstacle['static'] is True
                     and actual['model'] == obstacle['model'] == 'stage_G_static_wall'
                     and obstacle['size'] == [.3,.6,2.] and truth['unexpected_models'] == []
-                    and truth['sample_count'] == audit['sample_count'] > 0
-                    and min(actual['minimum_clearance_m'], truth['minimum_sample_clearance_m'],
-                            audit['minimum_clearance_m']) > 0
-                    and contacts['message_count'] > 0)
+                    and truth['sample_count'] == audit.get('sample_count') > 0)
+
+        def permit_maps():
+            ids = audit.get('permit_ids')
+            return (bool(ids) and ids == sorted(integrity['permit_ids'])
+                    and len(ids) >= audit.get('maps_checked', 0) > 0
+                    and 0 <= audit.get('max_map_age_s', -1) <= 1.)
+
         tests['t2_wall'] = static_wall
-        tests['t2_permit_maps'] = lambda: (
-            audit['permit_ids'] == sorted(integrity['permit_ids'])
-            and len(audit['permit_ids']) == audit['curves_checked'] >= audit['maps_checked'] > 0
-            and 0 <= audit['max_map_age_s'] <= 1.)
+        tests['t2_crossing'] = lambda: (
+            static_wall() and audit.get('clear_crossing') is True
+            and all(value > 0 for value in (truth['obstacles'][0]['minimum_clearance_m'],
+                    truth['minimum_sample_clearance_m'], audit.get('minimum_clearance_m', -1)))
+            and contacts['message_count'] > 0)
+        tests['t2_permit_maps'] = permit_maps
+        tests['t2_curves'] = lambda: (permit_maps() and audit.get('curve_errors') == []
+            and len(audit['permit_ids']) == audit.get('curves_checked'))
         tests['t2_truth_window'] = lambda: (
-            audit['first_truth_s'] <= audit['begin_s'] < audit['end_s'] <= audit['last_truth_s'])
+            audit.get('sample_count', 0) > 0
+            and all(k in audit for k in ('first_truth_s','begin_s','end_s','last_truth_s'))
+            and audit['first_truth_s'] <= audit['begin_s'] < audit['end_s'] <= audit['last_truth_s'])
     if scenario.startswith('T3'):
         tests['generator'] = lambda: (evidence(fp/'generator_config.json',errors)['seed']==42 and
             evidence(fp/'generator_graph.json',errors)['forbidden_subscribers']=={})

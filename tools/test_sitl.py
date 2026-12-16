@@ -49,10 +49,10 @@ class Offline(unittest.TestCase):
         checks = stage.assess(run, fp, 'T2')
         # Historical legacy checks must still pass, but no new audit was recorded.
         self.assertEqual({k for k,v in checks.items() if not v},
-                         {'t2_wall', 't2_permit_maps', 't2_truth_window'})
+                         {'t2_wall', 't2_permit_maps', 't2_truth_window', 't2_curves', 't2_crossing'})
         truth = sitl.read(run/'truth_geometry.json')
         ids = sitl.read(run/'integrity.json')['permit_ids']
-        audit = dict(permit_ids=ids, curves_checked=len(ids), maps_checked=1, max_map_age_s=.2,
+        audit = dict(clear_crossing=True, curve_errors=[], permit_ids=ids, curves_checked=len(ids), maps_checked=1, max_map_age_s=.2,
                      obstacle=sitl.read(fp/'scenario.json')['obstacles'][0],
                      sample_count=truth['sample_count'], minimum_clearance_m=.29,
                      first_truth_s=1., begin_s=2., end_s=3., last_truth_s=4.)
@@ -68,7 +68,14 @@ class Offline(unittest.TestCase):
         self.assertFalse(evaluate(permit_ids=ids[:-1])['t2_permit_maps'])
         self.assertFalse(evaluate(max_map_age_s=1.1)['t2_permit_maps'])
         self.assertFalse(evaluate(last_truth_s=2.995)['t2_truth_window'])
-        self.assertFalse(evaluate(minimum_clearance_m=-.1)['t2_wall'])
+        self.assertFalse(evaluate(minimum_clearance_m=-.1)['t2_crossing'])
+        self.assertFalse(evaluate(curve_errors=['occupied'])['t2_curves'])
+        self.assertFalse(evaluate(curves_checked=len(ids)-1)['t2_curves'])
+        self.assertEqual([k for k,v in evaluate(clear_crossing=False).items() if not v],
+                         ['t2_crossing'])
+        del audit['clear_crossing']
+        self.assertFalse(evaluate()['t2_crossing'])
+        audit['clear_crossing'] = True
         truth['obstacles'][0]['model'] = 'ghost'
         self.assertFalse(evaluate()['t2_wall'])
         truth['obstacles'][0]['model'] = 'stage_G_static_wall'
