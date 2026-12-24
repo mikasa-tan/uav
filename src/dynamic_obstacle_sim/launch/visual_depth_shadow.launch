@@ -1,0 +1,52 @@
+<launch>
+  <arg name="optimized_pipeline" default="false"/>
+  <arg name="performance_trace" default="true"/>
+  <arg name="feasible_reference" default="false"/>
+  <arg name="execution_enabled" default="false"/>
+  <!-- Camera-only object perception. Requires a running depth/optical-pose/odom bridge. -->
+  <arg name="python_exec" default="python3"/>
+  <arg name="planning_frame" default="map"/>
+  <arg name="geometry_source" default="mavros"/>
+  <arg name="depth_topic" default="/ego_bridge/depth"/>
+  <arg name="camera_pose_topic" default="/ego_bridge/camera_pose"/>
+  <arg name="odom_topic" default="/ego_bridge/odom"/>
+  <arg name="alignment_confirmed" default="false"/>
+  <arg name="camera_params" default="$(find ego_px4_static_bridge)/config/camera_intrinsics.yaml"/>
+  <arg name="sensor_depth_max" default="$(eval 10.0 if arg('geometry_source') == 'gazebo_truth' else 5.0)"/>
+  <node pkg="onboard_detector" type="depth_detector_node" name="depth_detector"
+        required="true" clear_params="true" output="screen">
+    <rosparam command="load" file="$(arg camera_params)"/>
+    <param name="planning_frame" value="$(arg planning_frame)"/>
+    <param name="sensor_depth_max" value="$(arg sensor_depth_max)"/>
+    <param name="depth_topic" value="$(arg depth_topic)"/>
+    <param name="camera_pose_topic" value="$(arg camera_pose_topic)"/>
+  </node>
+  <node pkg="dynamic_obstacle_sim" type="visual_depth_tracker.py" name="visual_depth_tracker"
+        required="true" clear_params="true" output="screen" launch-prefix="$(arg python_exec)">
+    <param name="compact_map" value="$(arg optimized_pipeline)"/>
+    <param name="odom_topic" value="$(arg odom_topic)"/>
+    <rosparam command="load" file="$(arg camera_params)"/>
+    <param name="planning_frame" value="$(arg planning_frame)"/>
+    <param name="sensor_depth_max" value="$(arg sensor_depth_max)"/>
+    <param name="depth_topic" value="$(arg depth_topic)"/>
+    <param name="camera_pose_topic" value="$(arg camera_pose_topic)"/>
+    <!-- Physical bound used only for missing-object reachability, not object truth. -->
+    <param name="obstacle_speed_bound" value="1.5"/>
+  </node>
+  <include file="$(find dynamic_obstacle_sim)/launch/ego_static_candidate_shadow.launch">
+    <arg name="optimized_pipeline" value="$(arg optimized_pipeline)"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+    <arg name="feasible_reference" value="$(arg feasible_reference)"/>
+    <arg name="execution_enabled" value="$(arg execution_enabled)"/>
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="planning_frame" value="$(arg planning_frame)"/>
+    <arg name="geometry_source" value="$(arg geometry_source)"/>
+    <arg name="depth_topic" value="$(arg depth_topic)"/>
+    <arg name="camera_pose_topic" value="$(arg camera_pose_topic)"/>
+    <arg name="odom_topic" value="$(arg odom_topic)"/>
+    <arg name="alignment_confirmed" value="$(arg alignment_confirmed)"/>
+    <arg name="camera_params" value="$(arg camera_params)"/>
+    <arg name="snapshot_period" value="0.2"/>
+    <arg name="visual_input" value="true"/>
+  </include>
+</launch>

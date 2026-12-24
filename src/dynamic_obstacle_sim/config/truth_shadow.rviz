@@ -1,0 +1,147 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+  - Class: rviz/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Name: root
+  Global Options:
+    Fixed Frame: sim_world
+    Background Color: 30; 30; 35
+    Frame Rate: 30
+  Displays:
+    - Class: rviz/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 20
+      Color: 100; 100; 100
+      Alpha: 0.4
+      Reference Frame: <Fixed Frame>
+    - Class: rviz/Odometry
+      Name: Aircraft - truth pose
+      Enabled: true
+      Topic: /ego_truth/odom
+      Keep: 1
+      Shape:
+        Value: Arrow
+        Color: 40; 220; 80
+        Shaft Length: 0.3
+        Shaft Radius: 0.025
+        Head Length: 0.15
+        Head Radius: 0.06
+      Covariance:
+        Value: false
+    - Class: rviz/PointCloud2
+      Name: Confirmed static voxels - grey
+      Enabled: true
+      Topic: /ego_shadow/static_occupancy
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 210; 210; 210
+      Style: Points
+      Size (Pixels): 3
+      Alpha: 1
+      Decay Time: 0
+      Queue Size: 2
+    - Class: rviz/PointCloud2
+      Name: Inflated occupancy - transparent green
+      Enabled: true
+      Topic: /ego_shadow/occupancy_inflate
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 90; 200; 90
+      Style: Points
+      Size (Pixels): 2
+      Alpha: 0.08
+      Decay Time: 0
+      Queue Size: 2
+    - Class: rviz/PointCloud2
+      Name: LIVE observed objects - orange depth points
+      Enabled: true
+      Topic: /visual_depth_tracker/observed_object_points
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 255; 150; 40
+      Style: Points
+      Size (Pixels): 3
+      Alpha: 1
+      Decay Time: 0
+      Queue Size: 1
+    - Class: rviz/Image
+      Name: Depth image - D435i
+      Enabled: true
+      Image Topic: /ego_truth/depth
+      Transport Hint: raw
+      Normalize Range: true
+      Queue Size: 2
+    - Class: rviz/PointCloud2
+      Name: Pending measured obstacles - yellow
+      Enabled: true
+      Topic: /ego_shadow/pending_occupancy
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 255; 210; 40
+      Style: Points
+      Size (Pixels): 3
+      Alpha: 0.8
+      Decay Time: 0
+      Queue Size: 1
+    - Class: rviz/PointCloud2
+      Name: Combined planning occupancy
+      Enabled: false
+      Topic: /ego_shadow/occupancy
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 180; 180; 180
+      Style: Points
+      Size (Pixels): 3
+      Decay Time: 0
+      Queue Size: 1
+    - Class: rviz/MarkerArray
+      Name: Current dynamic boxes and track IDs
+      Enabled: true
+      Marker Topic: /ego_shadow/tracked_obstacle_boxes
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: Shadow subgoal
+      Enabled: false
+      Marker Topic: /ego_shadow/planner/goal_point
+      Queue Size: 2
+      Namespaces:
+        "": true
+    - Class: rviz/MarkerArray
+      Name: Predicted obstacle boxes - next 3 seconds
+      Enabled: true
+      Marker Topic: /ego_shadow/candidate_prediction_markers
+      Queue Size: 2
+    - Class: rviz/MarkerArray
+      Name: LIVE full source + candidate + status
+      Enabled: true
+      Marker Topic: /ego_shadow/dynamic_candidate_refiner/markers
+      Queue Size: 2
+    - Class: rviz/MarkerArray
+      Name: Historical verified pair - orange full source, cyan candidate
+      Enabled: false
+      Marker Topic: /ego_shadow/dynamic_candidate_refiner/last_verified_markers
+      Queue Size: 2
+  Tools:
+    - Class: rviz/Interact
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/FocusCamera
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 5
+      Pitch: 0.6
+      Yaw: 0.8
+      Focal Point: {X: 1, Y: 0, Z: 1}
+      Target Frame: <Fixed Frame>
+Window Geometry:
+  Width: 1400
+  Height: 900
+  Hide Left Dock: false
+  Hide Right Dock: false

@@ -1,0 +1,41 @@
+<launch>
+  <arg name="python_exec" default="python3"/>
+  <arg name="optimized_pipeline" default="true"/>
+  <arg name="performance_trace" default="true"/>
+  <arg name="feasible_reference" default="false"/>
+  <arg name="execution_enabled" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="rviz_prefix" default="nice -n 10 taskset -c 8-15"/>
+  <arg name="start_generator" default="true"/>
+  <arg name="world" default="$(find proposal_a_gazebo_env)/worlds/visual_acceptance_room.world"/>
+  <arg name="obstacle_config" default="$(find dynamic_obstacle_sim)/config/truth_crossing.yaml"/>
+  <arg name="user_config" default="$(find ego_px4_static_bridge)/config/user.yaml"/>
+  <env name="GAZEBO_MODEL_PATH" value="$(find dynamic_obstacle_sim)/models:$(find px4)/Tools/sitl_gazebo/models:$(optenv GAZEBO_MODEL_PATH)"/>
+  <env name="GAZEBO_PLUGIN_PATH" value="$(optenv LD_LIBRARY_PATH):$(optenv GAZEBO_PLUGIN_PATH)"/>
+  <include file="$(find proposal_a_gazebo_env)/launch/px4_room_fixed.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="interactive" value="false"/>
+    <arg name="world" value="$(arg world)"/>
+    <arg name="sdf" value="$(find dynamic_obstacle_sim)/models/iris_fusion_truth.sdf"/>
+  </include>
+  <include file="$(find ego_px4_static_bridge)/launch/sensors.launch">
+    <arg name="user_config" value="$(arg user_config)"/>
+  </include>
+  <include file="$(find dynamic_obstacle_sim)/launch/dynamic_candidate_sitl.launch">
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="optimized_pipeline" value="$(arg optimized_pipeline)"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+    <arg name="feasible_reference" value="$(arg feasible_reference)"/>
+    <arg name="execution_enabled" value="$(arg execution_enabled)"/>
+    <arg name="sensor_depth_max" value="10.0"/>
+  </include>
+  <node if="$(arg start_generator)" pkg="dynamic_obstacle_sim" type="dynamic_obstacle_generator.py"
+        name="dynamic_obstacle_generator" launch-prefix="$(arg python_exec)" required="true" clear_params="true" output="screen">
+    <rosparam command="load" file="$(arg obstacle_config)"/>
+    <param name="loop" value="true"/>
+  </node>
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="dynamic_candidate_rviz"
+        launch-prefix="$(arg rviz_prefix)"
+        args="-d $(find dynamic_obstacle_sim)/config/dynamic_candidate.rviz"/>
+</launch>

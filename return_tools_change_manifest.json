@@ -1,0 +1,33 @@
+{
+  "name": "perception_v7_return_tools_20261208",
+  "scope": "Return packaging and instructions only; no runtime planner/map/message changes; no catkin rebuild required",
+  "files": [
+    {
+      "path": "src/dynamic_obstacle_sim/tools/package_perception_results.py",
+      "bytes": 2969,
+      "sha256": "d1e3f7ee5dfd9ba101a7d190af013dcbd28fd259ecfda1ff79b7d9195d3b80de"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_visual_acceptance.py",
+      "bytes": 9107,
+      "sha256": "0101dd05eabc11f2624f6964f8de274239e7adc3659791130ac05e402398d207"
+    },
+    {
+      "path": "docs/perception_v7_execution_acceptance_20261208.md",
+      "bytes": 27546,
+      "sha256": "2102d21499eff98b06a975526138757bc642e18bc2b5350ce866debec67bec10"
+    },
+    {
+      "path": "artifacts/perception_v7_20261208/return_tools_tests.log",
+      "bytes": 1598,
+      "sha256": "116ab9cc978fcc88833ff88bd560c6407e1676fd79373691d807a6b07d8210fe"
+    }
+  ],
+  "tests": {
+    "command": "python -m unittest -v test_visual_acceptance",
+    "tests": 9,
+    "passed": 9,
+    "platform": "Windows",
+    "not_run": "Ubuntu ROS playback and this run contents; screenshots only were supplied"
+  }
+}

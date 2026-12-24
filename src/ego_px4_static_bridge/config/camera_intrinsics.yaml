@@ -1,0 +1,8 @@
+# From the user's /camera/depth/camera_info output, 2026-10-20.
+# 640x480 depth; Image and CameraInfo frame: D435i::camera_depth_frame.
+grid_map/fx: 319.9348449707031
+grid_map/fy: 319.9348449707031
+grid_map/cx: 320.0
+grid_map/cy: 240.0
+# Standard 16UC1 millimetres -> metres, as expected by the ROS 1 RealSense plugin.
+grid_map/k_depth_scaling_factor: 1000.0

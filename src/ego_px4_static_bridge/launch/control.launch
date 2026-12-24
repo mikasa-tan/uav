@@ -1,0 +1,16 @@
+<launch>
+  <arg name="frame" default="map"/>
+  <arg name="takeoff_z" default="1.2"/>
+  <arg name="use_velocity" default="true"/>
+  <node pkg="ego_px4_static_bridge" type="offboard_bridge.py" name="ego_offboard_bridge" output="screen">
+    <param name="planning_frame" value="$(arg frame)"/>
+    <param name="takeoff_z" value="$(arg takeoff_z)"/>
+    <param name="use_velocity" value="$(arg use_velocity)"/>
+    <param name="odom_timeout" value="0.3"/>
+    <param name="depth_timeout" value="0.5"/>
+    <param name="cmd_timeout" value="0.3"/>
+    <param name="max_tracking_error" value="0.5"/>
+    <param name="max_command_speed" value="1.0"/>
+    <param name="max_command_acceleration" value="1.0"/>
+  </node>
+</launch>

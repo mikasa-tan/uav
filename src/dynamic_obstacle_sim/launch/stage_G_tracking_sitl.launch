@@ -1,0 +1,27 @@
+<launch>
+  <!-- Simulation only. G1 isolates reference generation while retaining all
+       map/prediction/permit/ACK/submission/controller safety gates. -->
+  <arg name="mode" default="controller_test"/>
+  <arg name="nominal_speed" default="0.2"/>
+  <arg name="nominal_acc" default="0.2"/>
+  <arg name="nominal_jerk" default="0.2"/>
+  <include file="$(find dynamic_obstacle_sim)/launch/dynamic_candidate_sitl_full.launch">
+    <arg name="python_exec" value="/home/hanning/anaconda3/envs/planenv/bin/python"/>
+    <arg name="optimized_pipeline" value="true"/>
+    <arg name="performance_trace" value="true"/>
+    <arg name="feasible_reference" value="false"/>
+    <arg name="execution_enabled" value="true"/>
+    <arg name="start_generator" value="false"/>
+    <arg name="gui" value="false"/>
+    <arg name="rviz" value="false"/>
+  </include>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_mode" value="$(arg mode)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/nominal_speed" value="$(arg nominal_speed)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/nominal_acc" value="$(arg nominal_acc)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/nominal_jerk" value="$(arg nominal_jerk)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_tube_handover" value="false"/>
+  <!-- Source proposals only: preserve a collision-free path when retiming. -->
+  <param name="/ego_shadow/planner/manager/source_geometry_retime" value="true"/>
+  <param name="/ego_shadow/planner/optimization/lambda_collision" value="4.0"/>
+  <param name="/ego_shadow/planner/manager/control_points_distance" value="0.2"/>
+</launch>

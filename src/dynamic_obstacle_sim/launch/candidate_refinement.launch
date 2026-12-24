@@ -1,0 +1,61 @@
+<launch>
+  <arg name="optimized_pipeline" default="false"/>
+  <arg name="performance_trace" default="true"/>
+  <arg name="feasible_reference" default="false"/>
+  <arg name="execution_enabled" default="false"/>
+  <arg name="planning_frame" default="map"/>
+  <arg name="geometry_source" default="mavros"/>
+  <arg name="odom_topic" default="/ego_bridge/odom"/>
+  <arg name="python_exec" default="python3"/>
+  <arg name="trajectory_topic" default="/planning/bspline"/>
+  <arg name="prediction_topic" default="/dynamic_obstacles/predictions"/>
+  <arg name="input_topic" default="/dynamic_obstacles/map"/>
+  <arg name="start_predictor" default="false"/>
+  <arg name="prediction_horizon" default="3.0"/>
+  <arg name="horizon" default="3.0"/>
+  <arg name="alignment_confirmed" default="false"/>
+  <arg name="manage_shadow_source" default="false"/>
+  <arg name="require_static" default="true"/>
+  <arg name="map_topic" default="/grid_map/voxel_snapshot"/>
+  <!-- Match the current ego_px4_static_bridge/config/planner.yaml. -->
+  <arg name="max_speed" default="1.0"/>
+  <arg name="max_acc" default="1.0"/>
+  <!-- Reuse the existing predictor; no new tracking algorithm or simulated truth input. -->
+  <node if="$(arg start_predictor)" pkg="dynamic_obstacle_sim" type="obstacle_cv_predictor.py"
+        name="candidate_cv_predictor" launch-prefix="$(arg python_exec)" output="screen" required="true" clear_params="true">
+    <rosparam command="load" file="$(find dynamic_obstacle_sim)/config/cv_prediction.yaml"/>
+    <param name="frame" value="$(arg planning_frame)"/>
+    <param name="input_topic" value="$(arg input_topic)"/>
+    <param name="horizon" value="$(arg prediction_horizon)" type="double"/>
+    <remap from="/dynamic_obstacles/predictions" to="$(arg prediction_topic)"/>
+    <remap from="/dynamic_obstacles/prediction_markers" to="candidate_prediction_markers"/>
+  </node>
+  <node pkg="dynamic_obstacle_sim" type="dynamic_candidate_refiner.py" name="dynamic_candidate_refiner"
+        launch-prefix="$(arg python_exec)" output="screen" required="true" clear_params="true">
+    <param name="planning_frame" value="$(arg planning_frame)"/>
+    <param name="geometry_source" value="$(arg geometry_source)"/>
+    <param name="odom_topic" value="$(arg odom_topic)"/>
+    <param name="compact_map" value="$(arg optimized_pipeline)"/>
+    <param name="async_workers" value="$(arg optimized_pipeline)"/>
+    <param name="performance_trace" value="$(arg performance_trace)"/>
+    <param name="feasible_reference" value="$(arg feasible_reference)" type="bool"/>
+    <param name="trajectory_topic" value="$(arg trajectory_topic)"/>
+    <param name="prediction_topic" value="$(arg prediction_topic)"/>
+    <param name="require_static" value="$(arg require_static)" type="bool"/>
+    <param name="map_topic" value="$(arg map_topic)"/>
+    <param name="static_margin" value="0.10"/>
+    <param name="max_map_age" value="1.0"/>
+    <param name="alignment_confirmed" value="$(arg alignment_confirmed)" type="bool"/>
+    <param name="manage_shadow_source" value="$(arg manage_shadow_source)" type="bool"/>
+    <param name="horizon" value="$(arg horizon)" type="double"/>
+    <param name="robot_radius" value="0.40"/>
+    <param name="margin" value="0.10"/>
+    <param name="max_speed" value="$(arg max_speed)" type="double"/>
+    <param name="max_acc" value="$(arg max_acc)" type="double"/>
+    <param name="max_displacement" value="2.0"/>
+    <param name="lead" value="0.10"/>
+    <param name="max_age" value="0.20"/>
+    <param name="budget" value="0.075"/>
+    <param name="execution_enabled" value="$(arg execution_enabled)" type="bool"/>
+  </node>
+</launch>

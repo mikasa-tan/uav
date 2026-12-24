@@ -1,0 +1,43 @@
+<launch>
+  <arg name="sim" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="record" default="false"/>
+  <arg name="export_voxels" default="false"/>
+  <arg name="takeoff_z" default="1.2"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.2"/>
+  <arg name="world" default="$(find proposal_a_gazebo_env)/worlds/visual_acceptance_room.world"/>
+  <arg name="sdf" default="$(find mavlink_sitl_gazebo)/models/iris_fusion/iris_fusion.sdf"/>
+  <arg name="user_config" default="$(find ego_px4_static_bridge)/config/user.yaml"/>
+  <arg name="camera_params" default="$(find ego_px4_static_bridge)/config/camera_intrinsics.yaml"/>
+
+  <include if="$(arg sim)" file="$(find proposal_a_gazebo_env)/launch/px4_room_fixed.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="world" value="$(arg world)"/>
+    <arg name="sdf" value="$(arg sdf)"/>
+    <arg name="x" value="$(arg x)"/>
+    <arg name="y" value="$(arg y)"/>
+    <arg name="z" value="$(arg z)"/>
+  </include>
+  <include file="$(find ego_px4_static_bridge)/launch/sensors.launch">
+    <arg name="user_config" value="$(arg user_config)"/>
+  </include>
+  <!-- One altitude for the goal adapter, control bridge and panel. -->
+  <param name="/state_camera_bridge/goal_z" value="$(arg takeoff_z)" type="double"/>
+  <include file="$(find ego_px4_static_bridge)/launch/planner.launch">
+    <arg name="camera_params" value="$(arg camera_params)"/>
+    <arg name="export_voxels" value="$(arg export_voxels)"/>
+  </include>
+  <include file="$(find ego_px4_static_bridge)/launch/control.launch">
+    <arg name="takeoff_z" value="$(arg takeoff_z)"/>
+  </include>
+  <node pkg="ego_px4_static_bridge" type="mission_panel.py" name="ego_mission_panel" output="screen">
+    <param name="takeoff_z" value="$(arg takeoff_z)" type="double"/>
+  </node>
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="ego_rviz"
+        args="-d $(find ego_px4_static_bridge)/config/static_avoidance.rviz"/>
+  <node if="$(arg record)" pkg="rosbag" type="record" name="ego_record"
+        args="-o $(env HOME)/ego_static_avoidance /clock /rosout /mavros/state /ego_bridge/odom /ego_bridge/camera_pose /ego_bridge/depth /camera/depth/camera_info /waypoint_generator/waypoints /planning/bspline /planning/pos_cmd /mavros/setpoint_raw/local /grid_map/occupancy_inflate /gazebo/model_states"/>
+</launch>

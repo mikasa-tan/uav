@@ -1,0 +1,90 @@
+<launch>
+  <arg name="optimized_pipeline" default="false"/>
+  <arg name="performance_trace" default="true"/>
+  <arg name="feasible_reference" default="false"/>
+  <arg name="execution_enabled" default="false"/>
+  <!-- Real EGO computation from the running sensor bridge, with private goals and outputs. -->
+  <arg name="planning_frame" default="map"/>
+  <arg name="geometry_source" default="mavros"/>
+  <arg name="odom_topic" default="/ego_bridge/odom"/>
+  <arg name="camera_pose_topic" default="/ego_bridge/camera_pose"/>
+  <arg name="depth_topic" default="/ego_bridge/depth"/>
+  <arg name="horizon" default="3.0"/>
+  <arg name="prediction_horizon" default="3.0"/>
+  <arg name="snapshot_period" default="0.5"/>
+  <arg name="python_exec" default="python3"/>
+  <arg name="camera_params" default="$(find ego_px4_static_bridge)/config/camera_intrinsics.yaml"/>
+  <arg name="planner_params" default="$(find ego_px4_static_bridge)/config/planner.yaml"/>
+  <arg name="alignment_confirmed" default="false"/>
+  <arg name="input_topic" default="/dynamic_obstacles/map"/>
+  <arg name="visual_input" default="false"/>
+  <group ns="ego_shadow">
+    <node pkg="ego_planner" type="ego_planner_node" name="planner" output="screen" required="true" clear_params="true">
+      <rosparam command="load" file="$(arg planner_params)"/>
+      <rosparam command="load" file="$(arg camera_params)"/>
+      <param name="grid_map/external_collision" value="$(arg optimized_pipeline)"/>
+      <remap from="/grid_map/collision_snapshot" to="/ego_shadow/collision_snapshot"/>
+      <param name="grid_map/frame_id" value="$(arg planning_frame)"/>
+      <param name="grid_map/export_voxels" value="true" type="bool"/>
+      <param name="grid_map/visual_input" value="$(arg visual_input)" type="bool"/>
+      <remap from="/grid_map/depth_scene" to="/ego_shadow/depth_scene"/>
+      <param name="grid_map/snapshot_period" value="$(arg snapshot_period)" type="double"/>
+      <param name="fsm/shadow_single_plan" value="true" type="bool"/>
+      <remap from="/odom_world" to="$(arg odom_topic)"/>
+      <remap from="/grid_map/odom" to="$(arg odom_topic)"/>
+      <remap from="/grid_map/pose" to="$(arg camera_pose_topic)"/>
+      <remap from="/grid_map/depth" to="$(arg depth_topic)"/>
+      <remap from="/grid_map/cloud" to="/ego_shadow/unused_cloud"/>
+      <remap from="/grid_map/occupancy" to="/ego_shadow/occupancy"/>
+      <remap from="/grid_map/static_occupancy" to="/ego_shadow/static_occupancy"/>
+      <remap from="/grid_map/pending_occupancy" to="/ego_shadow/pending_occupancy"/>
+      <remap from="/grid_map/occupancy_inflate" to="/ego_shadow/occupancy_inflate"/>
+      <remap from="/grid_map/unknown" to="/ego_shadow/unknown"/>
+      <remap from="/grid_map/voxel_snapshot" to="/ego_shadow/voxel_snapshot"/>
+      <remap from="/waypoint_generator/waypoints" to="/ego_shadow/planner_waypoints"/>
+      <remap from="/planning/bspline" to="/ego_shadow/bspline"/>
+      <remap from="/planning/data_display" to="/ego_shadow/data_display"/>
+    </node>
+    <node if="$(arg optimized_pipeline)" pkg="plan_env" type="collision_map_node" name="collision_map" output="screen" required="true" clear_params="true">
+      <rosparam command="load" file="$(arg planner_params)"/>
+      <rosparam command="load" file="$(arg camera_params)"/>
+      <param name="grid_map/frame_id" value="$(arg planning_frame)"/>
+      <param name="grid_map/export_voxels" value="true"/>
+      <param name="grid_map/visual_input" value="$(arg visual_input)"/>
+      <param name="grid_map/snapshot_period" value="$(arg snapshot_period)"/>
+      <remap from="/grid_map/depth_scene" to="/ego_shadow/depth_scene"/>
+      <remap from="/grid_map/odom" to="$(arg odom_topic)"/>
+      <remap from="/grid_map/pose" to="$(arg camera_pose_topic)"/>
+      <remap from="/grid_map/depth" to="$(arg depth_topic)"/>
+      <remap from="/grid_map/cloud" to="/ego_shadow/unused_cloud"/>
+      <remap from="/grid_map/voxel_snapshot" to="/ego_shadow/voxel_snapshot"/>
+      <remap from="/grid_map/collision_snapshot" to="/ego_shadow/collision_snapshot"/>
+      <remap from="/grid_map/collision_status" to="/ego_shadow/collision_status"/>
+      <remap from="/grid_map/occupancy" to="/ego_shadow/occupancy"/>
+      <remap from="/grid_map/static_occupancy" to="/ego_shadow/static_occupancy"/>
+      <remap from="/grid_map/pending_occupancy" to="/ego_shadow/pending_occupancy"/>
+      <remap from="/grid_map/occupancy_inflate" to="/ego_shadow/occupancy_inflate"/>
+      <remap from="/grid_map/unknown" to="/ego_shadow/unknown"/>
+    </node>
+    <include file="$(find dynamic_obstacle_sim)/launch/candidate_refinement.launch">
+    <arg name="optimized_pipeline" value="$(arg optimized_pipeline)"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+    <arg name="feasible_reference" value="$(arg feasible_reference)"/>
+      <arg name="planning_frame" value="$(arg planning_frame)"/>
+      <arg name="geometry_source" value="$(arg geometry_source)"/>
+      <arg name="odom_topic" value="$(arg odom_topic)"/>
+      <arg name="horizon" value="$(arg horizon)"/>
+      <arg name="prediction_horizon" value="$(arg prediction_horizon)"/>
+      <arg name="execution_enabled" value="$(arg execution_enabled)"/>
+    <arg name="python_exec" value="$(arg python_exec)"/>
+      <arg name="trajectory_topic" value="/ego_shadow/bspline"/>
+      <arg name="map_topic" value="$(eval '/ego_shadow/collision_snapshot' if arg('optimized_pipeline') else '/ego_shadow/voxel_snapshot')"/>
+      <arg name="input_topic" value="$(arg input_topic)"/>
+      <arg name="prediction_topic" value="/ego_shadow/predictions"/>
+      <arg name="start_predictor" value="$(eval not arg('visual_input'))"/>
+      <arg name="require_static" value="true"/>
+      <arg name="alignment_confirmed" value="$(arg alignment_confirmed)"/>
+      <arg name="manage_shadow_source" value="true"/>
+    </include>
+  </group>
+</launch>

@@ -1,0 +1,61 @@
+{
+  "xml_parsed": [
+    "package.xml",
+    "launch/obstacles.launch",
+    "launch/px4_room.launch",
+    "launch/room.launch",
+    "worlds/indoor_room.world"
+  ],
+  "motion_checks_against_uploaded_code": [
+    {
+      "config": "crossing.yaml",
+      "motion": "crossing",
+      "start": [
+        0.0,
+        -2.4,
+        0.8
+      ],
+      "end": [
+        0.0,
+        2.400000000000001,
+        0.8
+      ],
+      "duration_s": 12.0,
+      "radius_3d_conservative": true,
+      "box_clear_of_walls_ceiling_shelves": true,
+      "floor_contact_expected": true
+    },
+    {
+      "config": "static.yaml",
+      "motion": "constant_velocity",
+      "start": [
+        0.0,
+        0.0,
+        0.8
+      ],
+      "end": [
+        0.0,
+        0.0,
+        0.8
+      ],
+      "duration_s": 600.0,
+      "radius_3d_conservative": true,
+      "box_clear_of_walls_ceiling_shelves": true,
+      "floor_contact_expected": true
+    }
+  ],
+  "external_requirements": [
+    "installed dynamic_obstacle_sim with matching messages and model.sdf",
+    "ROS Noetic / Gazebo Classic runtime",
+    "optional px4_room.launch requires PX4 ROS packages and generated camera model"
+  ],
+  "not_run": [
+    "catkin build",
+    "Gazebo SDF loader/physics",
+    "ROS launch resolution with installed dependencies",
+    "sensor plugins",
+    "PX4 flight",
+    "EGO integration"
+  ],
+  "reason": "ROS and Gazebo are not installed in the authoring environment."
+}

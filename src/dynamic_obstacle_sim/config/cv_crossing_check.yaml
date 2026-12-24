@@ -1,0 +1,18 @@
+# Same short path as the previously recorded crossing input test.
+frame_id: world
+gazebo_reference_frame: world
+update_rate: 100.0
+publish_rate: 20.0
+duration: 3.0
+loop: false
+start_delay: 3.0
+position_noise_std: [0.05, 0.05, 0.02]
+velocity_noise_std: [0.08, 0.08, 0.03]
+obstacles:
+  - id: 0
+    model_name: room_obstacle_0
+    motion: crossing
+    start: [0.0, -2.4, 0.8]
+    velocity: [0.0, 0.4, 0.0]
+    size: [0.6, 0.6, 1.6]
+    radius: 0.91

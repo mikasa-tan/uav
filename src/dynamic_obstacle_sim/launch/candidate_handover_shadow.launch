@@ -1,0 +1,15 @@
+<launch>
+  <!-- Optional observer for the running step6_truth stack. No MAVROS output. -->
+  <group ns="ego_shadow/candidate_handover">
+    <node pkg="ego_planner" type="traj_server" name="traj_server" output="screen" required="true">
+      <param name="strict_candidate_mode" value="true"/>
+      <param name="max_activation_lateness" value="0.05"/>
+      <param name="max_start_lead" value="1.0"/>
+      <param name="command_frame" value="sim_world"/>
+      <param name="traj_server/time_forward" value="1.0"/>
+      <remap from="planning/bspline" to="/ego_shadow/dynamic_candidate_refiner/trajectory"/>
+      <remap from="~cancel_before_id" to="/ego_shadow/dynamic_candidate_refiner/cancel_before_id"/>
+      <remap from="/position_cmd" to="/ego_shadow/candidate_handover/position_cmd"/>
+    </node>
+  </group>
+</launch>

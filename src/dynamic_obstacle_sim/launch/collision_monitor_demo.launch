@@ -1,0 +1,14 @@
+<launch>
+  <arg name="case" default="conflict"/>
+  <node pkg="dynamic_obstacle_sim" type="collision_monitor_fixture.py" name="collision_monitor_test"
+        output="screen" required="true" clear_params="true">
+    <param name="case" value="$(arg case)"/>
+  </node>
+  <include file="$(find dynamic_obstacle_sim)/launch/collision_monitor.launch">
+    <arg name="trajectory_topic" value="/collision_monitor_test/trajectory"/>
+    <arg name="prediction_topic" value="/collision_monitor_test/predictions"/>
+    <!-- Artificial test geometry only; not an estimate of the real aircraft. -->
+    <arg name="robot_radius" value="0.1"/>
+    <arg name="alignment_confirmed" value="true"/>
+  </include>
+</launch>

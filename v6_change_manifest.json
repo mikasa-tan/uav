@@ -1,0 +1,446 @@
+{
+  "date": "2026-12-03",
+  "scope": "V6 rolling planning, input submission, ray cleanup, executor and acceptance tools",
+  "files": [
+    {
+      "path": "docs/perception_v6_execution_acceptance_20261203.md",
+      "sha256": "031a743a2793cc200a3af77adfa86dae08f45b833243ec5cf9fbc1069d7499f7",
+      "bytes": 26086,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/CMakeLists.txt",
+      "sha256": "a4ccdb91d04f5c9e4211c464d9dfacda3bdeb2a073c75e98fd7cb9a812261ab4",
+      "bytes": 2583,
+      "change": "modified",
+      "before_sha256": "29de00cd79b95d75e4708c31f365c1cddbb1ef2ae558483c454dfaf6f5b2db2b"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/config/dynamic_candidate.rviz",
+      "sha256": "c9c4c0b17ad08b8ad0a8363d462d8427b38e34cb7d45e9ccddd7f8329c2efc19",
+      "bytes": 3958,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/launch/candidate_handover_test.launch",
+      "sha256": "511a5f2e3a9c8d186916ab6b0c7d60fba08a766b8280cd36564dc7a3eba84628",
+      "bytes": 1098,
+      "change": "modified",
+      "before_sha256": "d6f113d88d68c722bcb7db5a095235f167f7c44745e617a359acdea684c3f651"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/launch/candidate_refinement.launch",
+      "sha256": "f16def5891a90e684b65423c1036bc270876bf1fccd0f742e24b6c377684d889",
+      "bytes": 3209,
+      "change": "modified",
+      "before_sha256": "bdc739ef883d8830db5c7f6af164a6daa4860cb3bca97fd25dec84683059b369"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/launch/dynamic_candidate_sitl.launch",
+      "sha256": "3309b3f6aad4609db02f4b5a50ccaff76588cf105dbe7fabcffdc20a3b46df3d",
+      "bytes": 2383,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/launch/dynamic_candidate_sitl_full.launch",
+      "sha256": "4e4b709579c04b1b1a78ad3c46154b9159fa23103f7374859ee4cba7ba3c58d1",
+      "bytes": 1765,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/launch/ego_static_candidate_shadow.launch",
+      "sha256": "0981a605fc31299717e66b0efc7c96de4c796f0d3341df28cfe4a16ca1e75155",
+      "bytes": 3775,
+      "change": "modified",
+      "before_sha256": "b94fb358b38e0954190fed3b420c79bab4b7215d4b9061ad08f156fcca93969a"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/launch/visual_depth_shadow.launch",
+      "sha256": "ef7ce54c97597c1cc85bd79095801f4a52dab6f360b93cbc04589500cbd7cd69",
+      "bytes": 2642,
+      "change": "modified",
+      "before_sha256": "2ea72207c62987cf5101cc20113bcce93d67e81e4f099e4710e6a38bdcce3ee4"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/msg/ObstaclePredictionArray.msg",
+      "sha256": "a7ccb5b0dbb7dc982e7502fb2556706325f0b617e1e059384d937102af4cb19e",
+      "bytes": 613,
+      "change": "modified",
+      "before_sha256": "4d81e497e9a4325b7024c957421a034b4c4695e2a6c73a5813ab3a104c1d95ad"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/msg/PredictedObstacle.msg",
+      "sha256": "0b796eb7651f83abd432635d0e3f0be1d98d1a4decb21b6febd5826ee5aa09d1",
+      "bytes": 887,
+      "change": "modified",
+      "before_sha256": "3ecf018cadfd1b560c83168ccc9b20f588f1ef3c5f262c00ea87528a27668d84"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/scripts/dynamic_candidate_refiner.py",
+      "sha256": "6b213cecd0c31edbd77b06918cfd75dc994a582ede54ea9719faf3606d244927",
+      "bytes": 43950,
+      "change": "modified",
+      "before_sha256": "6e0bbe380c4a3a62ccb3d90dfccfdd0e8fbdf36c77458e35dc26b587079f9265"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/scripts/visual_depth_tracker.py",
+      "sha256": "2ddd613feb64f46cd43c7c8b1e0fe7e3443c5ea943c9fa50f1756b101759ac1f",
+      "bytes": 13164,
+      "change": "modified",
+      "before_sha256": "9f507393eb7baf13a19c26d7d64634c005dfd312b30f533143f38d464392b40c"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/box_geometry.py",
+      "sha256": "4b076a58d8e99b68bf8a9db784175983e3811b8216008eb16f521d3bb9945636",
+      "bytes": 1009,
+      "change": "modified",
+      "before_sha256": "1cfb72b77345810081a452ce9d7ba85a9500fa5fdcc0a3a8def23c0fdf808eba"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/candidate_fallback.py",
+      "sha256": "e0da9b602f7d64dbcb17f07b8426e8236f2e1180871588f893af0084b22042ec",
+      "bytes": 4753,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/candidate_refiner.py",
+      "sha256": "90c65f0f4ffe23041c79841513aa3819eea018cf953c5617c7b5d2c1e3f6df1b",
+      "bytes": 24271,
+      "change": "modified",
+      "before_sha256": "fd30873f1d3a483744abf9530ef867e82587fa7574e208b9361453ee07d21bd1"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/collision_monitor.py",
+      "sha256": "4625b7dda882671b39beea36a6f604d9a05c854e50cb95cdfafc3436c944f132",
+      "bytes": 15668,
+      "change": "modified",
+      "before_sha256": "dcf16c1ebf95ac537b97f9b394b3b3eec66a666a46810b6ac2e156f34c8f3b81"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/prediction_geometry.py",
+      "sha256": "3ef6ed722d99a2bcc86c70e3b7ce437b6894673caa8173849d70cf6135f89f56",
+      "bytes": 4868,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/prediction_ros.py",
+      "sha256": "acd75a18d308e83e514ddcbe1fb30898de431960c81aafbec7c6a31ea81abfff",
+      "bytes": 3526,
+      "change": "modified",
+      "before_sha256": "96a387d125e95657e0a634fdc0c14fa839bbfd7a119a6d4758dc84ae26fec932"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/rolling_reference.py",
+      "sha256": "42ce29566d466f2849813cd0c05689ef90ad4168a255388ecbd05349f4059f03",
+      "bytes": 4616,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/shadow_source.py",
+      "sha256": "5dcc1cefd6cd4be27cea370cd655e3d12cbf9c15e9687fb6f2a5479393bca9fa",
+      "bytes": 6687,
+      "change": "modified",
+      "before_sha256": "f6bc39662fe72a95334f4e2ba1738eded63539c8ed8fbd671926e08ca8cfba06"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/static_free_space.py",
+      "sha256": "7ebe5840758dd9e55e79324a503bf6519c4ff65d7775f1b500ce8b4306702ccd",
+      "bytes": 15099,
+      "change": "modified",
+      "before_sha256": "69500bd00132565020c7526aef90f95bb14ef46a0f4b4e34856e74ba6038eecb"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/src/dynamic_obstacle_sim/visual_tracking.py",
+      "sha256": "24fb96d1c5e3aa107d89bc1729d7b9a304897ef4cf6135301b64d16fc682e1fe",
+      "bytes": 18078,
+      "change": "modified",
+      "before_sha256": "6a10a8578ec2a271ec8217e5e0dee185ad83754cdf6d76c5c98968edd011180f"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_candidate_publication.py",
+      "sha256": "a90767e78b0cb09536b560fc9fce28f359c26be959c768d6446b4f265eaa045d",
+      "bytes": 6620,
+      "change": "modified",
+      "before_sha256": "f4893f7461d3a6ea149eb9a68c5e5905f54cc303e1079dab1333be90ccaf97d4"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_candidate_refiner.py",
+      "sha256": "03452cda6e74801b702dd8c79a91bac875d48f97ffc873142b4b0d1974a5f041",
+      "bytes": 23168,
+      "change": "modified",
+      "before_sha256": "33df03e1b17bd478ca338137dfd9ab83166f11e96037c3aafb714c962ce86322"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_catkin_node_imports.py",
+      "sha256": "8f7ec16cf25e08e1144f3ba32e373039ab9d942e4531c41be361ca09026806cc",
+      "bytes": 7405,
+      "change": "modified",
+      "before_sha256": "7158747a5411c37d42142387b26654d52930b06d3f9504908befabf916b4630e"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_cv_predictor.py",
+      "sha256": "f93c1f428ecac3f2adb2720fc8a11626d8c94b4986316f4909018e62f05f60c8",
+      "bytes": 9149,
+      "change": "modified",
+      "before_sha256": "46fa389e7a05856a7cd74d01ddb4fcced072ac39f3a8e1b575b307aedbaaa8d9"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_perception_v4.py",
+      "sha256": "6f20b5fe06299713f8b915d2c7e6b7d81e73820ea0c9b724e06348dbab3a04fc",
+      "bytes": 5764,
+      "change": "modified",
+      "before_sha256": "d8d6bd195ec16b210eedfc321160b25c4e04e185d5e3267219dbbc9eea367ec9"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_rolling_acceptance.py",
+      "sha256": "9a8cbd925cd9705535b2700d3a982d1c8d03b475f0593cce634a533653a9c987",
+      "bytes": 2535,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_rolling_v6.py",
+      "sha256": "9320a42d38d6c9b6146758de9925ad743c7390875dd21037de6d4489f8b2faa6",
+      "bytes": 10321,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_shadow_source.py",
+      "sha256": "0679aeb7934fbdbe10c9ca906bb8a15cc17f271cbdaa4c92b9aa487997641a7e",
+      "bytes": 15322,
+      "change": "modified",
+      "before_sha256": "d8f2a77e9b77d295746d9ce53383050f4077a5f2f8fc0a30ed9be525317ac977"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_static_free_space.py",
+      "sha256": "42911e5d206ad274214f0600b728583377bf39f4c595bacf729fe4486c1b5191",
+      "bytes": 14474,
+      "change": "modified",
+      "before_sha256": "1cf1c68ea4feaab3ec35f1c2a539ae96b7225aabda49d61db5ce5e9630fc718e"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_truth_input.py",
+      "sha256": "51aeacb24ce5b7d20748eee6872d0534add642b6c4901d0e19273ccf01fa837b",
+      "bytes": 23744,
+      "change": "modified",
+      "before_sha256": "782ca2f9bf3a76535201d8339b6e1b66ac7422869764fef60c48f2d1b5e5f7c8"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tests/test_visual_tracking.py",
+      "sha256": "3e74cdb8d48bb6688f5a1a7d45b38d2d93547c9609483d76f9a855116987b2b8",
+      "bytes": 13990,
+      "change": "modified",
+      "before_sha256": "d99a2f345ac1c7191c1d3beda1b9f6a0109bb117dad30c18d75cf8b05dad192d"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tools/analyze_rolling_planner.py",
+      "sha256": "bcaabca4b456bb9c107675e55798e371fc7202ad8e1b54ba4f0c63c0526d11b5",
+      "bytes": 11062,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tools/check_candidate_handover.py",
+      "sha256": "400f0a896e4ee5c5e314c005f6a79d33522ab8509a4ff7b2058308ad397d509e",
+      "bytes": 9801,
+      "change": "modified",
+      "before_sha256": "c9f6085891f339225335c208226bd5d52b01890d0620823e132caac67ab533e0"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tools/check_visual_pipeline.py",
+      "sha256": "394312423647b3026a0d763eb4cc3cd40976f0874cad3918a77ebc621dcfeeba",
+      "bytes": 10271,
+      "change": "modified",
+      "before_sha256": "d33ea77cbc6af441febc99e8cfb0ccb921f707895f275b5af643caf06633b13f"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tools/collect_runtime_context.py",
+      "sha256": "5d48b56d6ebee0f3505ed8126fef63468457d00126bf6573af19213bc04e357c",
+      "bytes": 2588,
+      "change": "new"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tools/package_perception_results.py",
+      "sha256": "5b261f3021212821c6c9bd21d6b6d1c8f7b43bfd2d02ecd6165061d9866bac91",
+      "bytes": 2554,
+      "change": "modified",
+      "before_sha256": "7372884a8b2faf48ce108083a63ade1146399436acb51913259cd4818d053a6a"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tools/perception_acceptance.sh",
+      "sha256": "881911140bf5a45639eecc4dce74d657dc932fbfa68aa2cd01f701a44a50ec11",
+      "bytes": 5534,
+      "change": "modified",
+      "before_sha256": "3e02f2bf35b021f6ab7a5afd79994ef76d83d22e0c72d9415cc130fa613dd15b"
+    },
+    {
+      "path": "src/dynamic_obstacle_sim/tools/run_visual_acceptance.sh",
+      "sha256": "b31e1a4c5ffbb519cdd888491a40335f7c009d341435dfa4cabb20b04fe6f937",
+      "bytes": 5083,
+      "change": "modified",
+      "before_sha256": "3d543fda33075fa46a3f2edb1abdbe8a6b7017526ffd3f5e8d3593c4162b1d08"
+    },
+    {
+      "path": "src/ego_px4_static_bridge/config/planner.yaml",
+      "sha256": "d81716e07756b40db1afec089da8684f22898852474b143d9c9c312e78b1b8fb",
+      "bytes": 1935,
+      "change": "modified",
+      "before_sha256": "21ffc1100788d27019e2a020ad332b78f6795d4ac1e40c83197259771d68f9e9"
+    },
+    {
+      "path": "src/ego_px4_static_bridge/launch/control.launch",
+      "sha256": "2e1d6d27088fcde52c338c15b495a701205b386dbe0eb2828eb11ce2977ea32d",
+      "bytes": 720,
+      "change": "modified",
+      "before_sha256": "9974498a7d2f54898831f2b3c735e1d7b896fd7cac48bfadc01a4de4e8154086"
+    },
+    {
+      "path": "src/ego_px4_static_bridge/launch/static_avoidance.launch",
+      "sha256": "895cd53168da2cfdc1c1b940822fad5bab923b8532bf1efbf2264e20e3816353",
+      "bytes": 2414,
+      "change": "modified",
+      "before_sha256": "c2fd2efc3d0b3e8a7879ec3328bd8fd0de182567d1175b36585698c8b810b374"
+    },
+    {
+      "path": "src/ego_px4_static_bridge/scripts/offboard_bridge.py",
+      "sha256": "689ad2c1442a96030d1223ce3382beb14bbf5d30aad9c682ae2f8848acbaf454",
+      "bytes": 13499,
+      "change": "modified",
+      "before_sha256": "d8b6e62f0e754243040bd627345253bbc1b7cd558e503908438d636c991ef651"
+    },
+    {
+      "path": "src/ego_px4_static_bridge/tests/test_dynamic_offboard.py",
+      "sha256": "0844437e4363f56a53d41177eeaa591fd51f77e0685c80e82e13cd8286aada24",
+      "bytes": 5653,
+      "change": "new"
+    },
+    {
+      "path": "src/ego_px4_static_bridge/tests/test_mission_panel.py",
+      "sha256": "4f76bdd27c48553e6b121e555739fc078a694b72293e330c1f02a83d64e758d2",
+      "bytes": 24459,
+      "change": "modified",
+      "before_sha256": "8593690983ee629ff9200cac7e2de6520c94f96bd2d8741572606937561fe298"
+    },
+    {
+      "path": "src/planner/bspline_opt/src/bspline_optimizer.cpp",
+      "sha256": "efa1d25f79a37fe6dfed5ca37bf0fd0c1f623cbe6c65f047a45f87cc19992fda",
+      "bytes": 37561,
+      "change": "modified",
+      "before_sha256": "dd4851b23c694a109ac51d75afed75d576574a4c31caf2b298e31e5292073889"
+    },
+    {
+      "path": "src/planner/bspline_opt/src/uniform_bspline.cpp",
+      "sha256": "e306ee82a8a95aac423c132ef1f90f422f3c5c8b2faebfd4b4f8b4025b887b94",
+      "bytes": 9944,
+      "change": "modified",
+      "before_sha256": "8552c7ef8b6956ca579689d228e43fc27e4dbbe07889c3b6958f54e482e42d8e"
+    },
+    {
+      "path": "src/planner/plan_env/include/plan_env/grid_map.h",
+      "sha256": "73c7efa49899ff03b8297d25331ab9602254d8010f435097b0b3526175d9efac",
+      "bytes": 13798,
+      "change": "modified",
+      "before_sha256": "2d2e9f0574aed4ffc50ad85275e4f31c89774bf988d5153611ec02d8d476ed05"
+    },
+    {
+      "path": "src/planner/plan_env/src/grid_map.cpp",
+      "sha256": "3c65d6e6abbc8cbfd1e2ea068b414d0c73220d17b8ab37c80e6cb3b8865bad81",
+      "bytes": 45066,
+      "change": "modified",
+      "before_sha256": "9a24fd5717ee668df38ba4c2fa20bac492ece38a57e81a97a82bbbd84f3a6de6"
+    },
+    {
+      "path": "src/planner/plan_env/src/raycast.cpp",
+      "sha256": "60b857d0b2a656ee806bf52f804bbf2fcef592e7b8cb0cc507107c0f52924aab",
+      "bytes": 11361,
+      "change": "modified",
+      "before_sha256": "0d5d4dd09f006a22857d023935267108cb1dbc27c45a59200d992f05eea8aa41"
+    },
+    {
+      "path": "src/planner/plan_env/test/ray_recording_probe.cpp",
+      "sha256": "e22793526deb6fc94bbfc1486118d9abec894cf069a15299edc24ec33096ef18",
+      "bytes": 3486,
+      "change": "new"
+    },
+    {
+      "path": "src/planner/plan_env/test/raycast_continuity_test.cpp",
+      "sha256": "371a93bffbc36359cbfa3b13bfc19c6568ad0fd96ad22c9b581a63ea076c9060",
+      "bytes": 1847,
+      "change": "new"
+    },
+    {
+      "path": "src/planner/plan_manage/CMakeLists.txt",
+      "sha256": "aaebc23f7187aa07cc5339a794e4abb8b592b9ff9ccc26f0d3bfcfff1acf3fc8",
+      "bytes": 1686,
+      "change": "modified",
+      "before_sha256": "66ce9909e4f5b765d8c32cc5d52347de97b33ed68a5740acd18d1e711487ec67"
+    },
+    {
+      "path": "src/planner/plan_manage/include/plan_manage/ego_replan_fsm.h",
+      "sha256": "980787d494e10c434a4bc1c77b18f358d2fd17145c35c49339df97e4b4088b31",
+      "bytes": 3455,
+      "change": "modified",
+      "before_sha256": "655d3085daf92f5a2c77328e20a36ca5b0763f5bb11d772b2275f0d42f8ecd7c"
+    },
+    {
+      "path": "src/planner/plan_manage/include/plan_manage/trajectory_schedule.h",
+      "sha256": "5196e8a068104df5e91348160a0a83f7fd7fca9ef8661cf4c59d23fdf3af6a17",
+      "bytes": 4305,
+      "change": "modified",
+      "before_sha256": "6f489a2647851e34545d1cc062f6853168873cf05f14ce62c5f8a2d876cf3ff6"
+    },
+    {
+      "path": "src/planner/plan_manage/msg/CandidateExecutionPermit.msg",
+      "sha256": "597bfd40f636d0c5b70ead3cd3f58b5b639b32d1b5f9844d1d51e9384bbe7c37",
+      "bytes": 266,
+      "change": "new"
+    },
+    {
+      "path": "src/planner/plan_manage/src/ego_replan_fsm.cpp",
+      "sha256": "83ad03b6dba84c723d26d7728566ded797a2b4cb84fd8e32f795ccdd5300e322",
+      "bytes": 17717,
+      "change": "modified",
+      "before_sha256": "bfaf8c59d4e57018fdb455373cfed5f83ba7ac4b45e0d2ab3b6df7e3fbff8331"
+    },
+    {
+      "path": "src/planner/plan_manage/src/planner_manager.cpp",
+      "sha256": "c879863cf83380f56339da039a6693666da197a62fa26031be6107ef02b8b814",
+      "bytes": 18288,
+      "change": "modified",
+      "before_sha256": "9bde15c7332e790cb5e462748ed27dc03cb4c83547b072a9ea4588e6cea17673"
+    },
+    {
+      "path": "src/planner/plan_manage/src/traj_server.cpp",
+      "sha256": "4da0818cba90d4df47a335b18146327987278b6b038d8ed6097c4e3f9ccc9e86",
+      "bytes": 11422,
+      "change": "modified",
+      "before_sha256": "95c63b6e81727cdfe8fc524fefcea3e2a3986c248cddda2905e1c0b6ed6e360d"
+    },
+    {
+      "path": "src/planner/plan_manage/tests/test_trajectory_schedule.cpp",
+      "sha256": "40a597c6e4d13eb990669b4e93eb20e1466a323a47fc307a7f71926ca5a6d515",
+      "bytes": 3559,
+      "change": "modified",
+      "before_sha256": "91556bd62b9e3aa9624619e93e35b4ac03a405d579916626606648ec946afb9b"
+    },
+    {
+      "path": "src/proposal_a_gazebo_env/launch/px4_room_fixed.launch",
+      "sha256": "fca7004261d164d66fa8c20f86f9a47d7b454ba33359b7c349fe3879dd45acd6",
+      "bytes": 1185,
+      "change": "modified",
+      "baseline_note": "World-default change; no pre-edit copy was captured for this launch file."
+    },
+    {
+      "path": "src/proposal_a_gazebo_env/launch/room.launch",
+      "sha256": "38c8567d33f7374af4b1c6f2b58678f23d74f353336648c0f06007da9c175e76",
+      "bytes": 405,
+      "change": "modified",
+      "baseline_note": "World-default change; no pre-edit copy was captured for this launch file."
+    },
+    {
+      "path": "src/proposal_a_gazebo_env/worlds/visual_acceptance_room.world",
+      "sha256": "c7f8746d2cd9991809b5b394eead1f7329ae21c181f6875e0894ee374a2d19ce",
+      "bytes": 6821,
+      "change": "new"
+    }
+  ],
+  "exclusions": "Pre-existing unrelated changes are not included. PX4 firmware is external and was not modified."
+}

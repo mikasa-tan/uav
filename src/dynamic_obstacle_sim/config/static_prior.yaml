@@ -1,0 +1,9 @@
+# Known-static-environment shadow experiment. Bounds are fixed in Gazebo world.
+# Empty selects the first running Gazebo world; do not assume its name is "default".
+# Set the actual name explicitly for multiple worlds (the shipped room is proposal_a_room).
+gazebo_world: ''
+robot_model: iris
+dynamic_models: [room_obstacle_0]
+bounds_world: [[-1.0, -2.5, 0.15], [4.0, 2.5, 2.3]]
+# Extra geometric allowance; body radius .4 and static margin .1 are applied later, once.
+geometry_padding: 0.05

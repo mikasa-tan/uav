@@ -1,0 +1,44 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Background Color: 35; 38; 44
+    Fixed Frame: map
+    Frame Rate: 30
+  Displays:
+    - Class: rviz/Grid
+      Name: Map grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 20
+    - Class: rviz/MarkerArray
+      Name: Shadow only - reference orange - candidate cyan
+      Enabled: true
+      Marker Topic: /candidate_demo/dynamic_candidate_refiner/markers
+      Queue Size: 2
+    - Class: rviz/MarkerArray
+      Name: CV centers green - not obstacle size
+      Enabled: true
+      Marker Topic: /candidate_demo/candidate_prediction_markers
+      Queue Size: 2
+  Tools:
+    - Class: rviz/Interact
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 9
+      Pitch: 1.2
+      Yaw: 0.6
+      Focal Point:
+        X: 0
+        Y: -0.2
+        Z: 1.5
+      Target Frame: <Fixed Frame>
+Window Geometry:
+  Width: 1100
+  Height: 780

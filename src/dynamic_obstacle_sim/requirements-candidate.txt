@@ -1,0 +1,6 @@
+# Ubuntu ROS Noetic uses the user's existing planenv (Python 3.8).
+numpy==1.24.4; python_version == "3.8"
+scipy==1.10.1; python_version == "3.8"
+numpy>=1.20,<2; python_version != "3.8"
+scipy>=1.7,<1.14; python_version != "3.8"
+osqp==1.0.4

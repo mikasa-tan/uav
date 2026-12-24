@@ -1,0 +1,17 @@
+# Diagnostic candidate, not approved flight calibration.
+# Source: frame_alignment_njtg_r0n.json, 40 stationary pairs, ROS time about 3804.6-3812.6 s.
+# p_map = R_map_world * p_world + t_map_world; map is parent, world is child.
+# Do not reuse after a PX4/Gazebo reset or overwrite another world TF publisher.
+header:
+  frame_id: map
+child_frame_id: world
+transform:
+  translation:
+    x: 0.01990058877250125
+    y: 0.029094525515813808
+    z: -0.1207454592497647
+  rotation:
+    x: 0.0
+    y: 0.0
+    z: -0.007226182976695117
+    w: 0.9999738907989485

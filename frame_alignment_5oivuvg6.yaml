@@ -1,0 +1,20 @@
+# Diagnostic only. Invalid after localization reset.
+{
+  "header": {
+    "frame_id": "map"
+  },
+  "child_frame_id": "world",
+  "transform": {
+    "translation": {
+      "x": -0.009366132725582618,
+      "y": -0.003740656820726135,
+      "z": -0.06963364785326809
+    },
+    "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.012627563722129932,
+      "w": 0.9999202691387167
+    }
+  }
+}

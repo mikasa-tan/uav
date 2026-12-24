@@ -26,6 +26,7 @@ find_package(catkin REQUIRED COMPONENTS
 add_message_files(
   FILES
   Bspline.msg
+  CandidateExecutionPermit.msg
   DataDisp.msg
   )
   
@@ -66,5 +67,10 @@ add_dependencies(ego_planner_node ${${PROJECT_NAME}_EXPORTED_TARGETS})
 add_executable(traj_server src/traj_server.cpp)
 target_link_libraries(traj_server ${catkin_LIBRARIES})
 add_dependencies(traj_server ${${PROJECT_NAME}_EXPORTED_TARGETS})
+
+if(CATKIN_ENABLE_TESTING)
+  add_executable(test_trajectory_schedule tests/test_trajectory_schedule.cpp)
+  add_test(NAME trajectory_schedule COMMAND test_trajectory_schedule)
+endif()
 
 

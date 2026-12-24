@@ -1,0 +1,28 @@
+<launch>
+  <arg name="scenario" default="crossing"/>
+  <arg name="seed" default="42"/>
+  <arg name="episode" default="0"/>
+  <arg name="start_gazebo" default="false"/>
+  <arg name="gui" default="true"/>
+  <arg name="spawn_models" default="true"/>
+
+  <include if="$(arg start_gazebo)" file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+  </include>
+
+  <rosparam command="load"
+            file="$(find dynamic_obstacle_sim)/config/$(arg scenario).yaml"
+            ns="dynamic_obstacle_generator"/>
+
+  <node pkg="dynamic_obstacle_sim"
+        type="dynamic_obstacle_generator.py"
+        name="dynamic_obstacle_generator"
+        output="screen"
+        required="true">
+    <param name="seed" value="$(arg seed)"/>
+    <param name="episode" value="$(arg episode)"/>
+    <param name="spawn_models" value="$(arg spawn_models)"/>
+  </node>
+</launch>

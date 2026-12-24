@@ -13,10 +13,16 @@ find_package(catkin REQUIRED COMPONENTS
   roscpp
   rospy
   std_msgs
+  sensor_msgs
+  geometry_msgs
   visualization_msgs
   cv_bridge
   message_filters
+  message_generation
 )
+
+add_message_files(FILES VoxelMap.msg DepthScene.msg CollisionMap.msg)
+generate_messages(DEPENDENCIES std_msgs sensor_msgs geometry_msgs)
 
 find_package(Eigen3 REQUIRED)
 find_package(PCL 1.7 REQUIRED)
@@ -24,7 +30,7 @@ find_package(PCL 1.7 REQUIRED)
 catkin_package(
  INCLUDE_DIRS include
  LIBRARIES plan_env
- CATKIN_DEPENDS roscpp std_msgs
+ CATKIN_DEPENDS roscpp std_msgs sensor_msgs geometry_msgs message_runtime
 #  DEPENDS system_lib
 )
 
@@ -39,10 +45,15 @@ include_directories(
 
 link_directories(${PCL_LIBRARY_DIRS})
 
+add_executable(collision_map_node src/collision_map_node.cpp)
+add_dependencies(collision_map_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+target_link_libraries(collision_map_node plan_env ${catkin_LIBRARIES})
+
 add_library( plan_env 
     src/grid_map.cpp 
     src/raycast.cpp
     )
+add_dependencies(plan_env ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 target_link_libraries( plan_env
     ${catkin_LIBRARIES} 
     ${PCL_LIBRARIES}

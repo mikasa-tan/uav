@@ -1,5 +1,23 @@
 # 当前任务与多 Agent 交接
 
+**2026-12-17 · [Step 10.12](../artifacts/step10_12_20261217_222102/README.md)**　单次 `T3-tracked` 授权已耗尽（`20261217T142202Z-71c416a3879b`，`flight_status=FAIL`、`goal_stop=PASS`），独立 `reviewer` 签署 **`APPROVE_RECORD_AS_DIAGNOSTIC_FAIL`**，核心包已归档至 `artifacts/step10_12_20261217_222102/step10_12_review_core.zip`。当前停止，等待用户与外部 ChatGPT 独立审查，决定下一步方向（排查 `92.565 s` `odometry_clock_wait_timeout`、在线 `20 ms` 备用尾部 `32/284` 超限及隔离 `gdb` 复现 Gazebo `SIGSEGV -11`）；不得自动重飞、不得修改生产代码、不得进入 `T4`、不得 Git commit/push。
+
+**2026-12-17 · [Step 10.11](../artifacts/step10_11_20261217/README.md)**　离线实时性修复、预算感知恢复与 20 ms 数学等价备用优化全部完成（**`OFFLINE_PASS`**），独立 `reviewer` 签署 **`APPROVE`** 与 **`CONDITIONAL_GO_FOR_STEP10_12`**，核心审查包已归档至 `artifacts/step10_11_20261217/step10_11_review_core.zip`。当前停止，等待用户明确批准 Step 10.12 单次 `T3-tracked` 在线复验（前置需 `tools/sitl.py check` 通过）；不得自动启动 SITL、不得进入 `T4`、未提交或推送 Git。
+
+**2026-12-17 · [Step 10.10](../artifacts/step10_10_20261217/README.md)**　唯一一次 `T3-tracked` 授权已耗尽（`20261217T123910Z-2ca8275853fa`，`flight_status=FAIL`），独立 `reviewer` 签署 `APPROVE_RECORD_AS_DIAGNOSTIC_FAIL`，停止。下一步建议离线剖析：(1) 周期 `846` `trajectory_prepare = 76.18 ms` 耗时尖峰；(2) `solver_diag` 揭示的三轴备用 OSQP 在真实负载下 `76/103 (73.8%)` 20 ms 失败率根因（如冷/热启动、问题尺度或求解器结构，严禁放宽安全约束）。暂不进入 T4，不自动重飞。
+
+**2026-12-17 · [Step 10.9R](../artifacts/step10_9R_20261217/README.md)**　纠偏与离线验收补全 **`OFFLINE_PASS`**，独立 `reviewer` 签署 **`APPROVE`** 与 **`CONDITIONAL_GO_FOR_STEP10_10`**。等待用户明确批准 Step 10.10 单次 `T3-tracked` 在线复验（重点观测 `solver_diag` 尾部耗时与 20 ms 达标率以核验 J9）；不得自动启动 SITL、不得进入 `T4`、未提交或推送 Git。
+
+**2026-12-17 · [Step 10.9](../artifacts/step10_9_20261217/README.md)**　（历史记录，外部审查 `REQUEST_CHANGES`，已由 Step 10.9R 纠偏。）
+
+**2026-12-17 · [Step 10.8](../artifacts/step10_8_20261217/README.md)**　Antigravity 接管后执行唯一一次 `T3-tracked`（`20261217T085421Z-8b45b232bc5b`），`flight_status=FAIL`（授权余量 `0`，未重飞、未改生产代码、未入 T4）。已验证到达目标、授权停车 `3.900 s`、候选 `174` 精确取消与 `175` 同槽恢复及 `198/198` 备用请求；下一步建议针对周期 `838` 连续 3 次 `publication_*_changed` 耗尽与 `39/200` 次 `brake_solver_budget` 进行离线复现与修复设计，暂不进入 T4。
+
+**2026-12-17 · [Step 10.7](../artifacts/step10_7_20261217/README.md)**　离线 OFFLINE_PASS，审查 APPROVE，按授权停止。仅建议另批 Step 10.8 单次 T3-tracked，预声明条件见报告末节。不得自动复飞或进入 T4。授权余量 0，未提交、推送或切换正式研究阶段。
+
+**2026-12-17 · [Step 10.6](../artifacts/step10_6_20261217/README.md)**　一次授权已耗尽，停止。下一步仅建议离线重放 779，处理预发前状态同步、撤销与安全重认证，核查备用准备时间快照和异常可见性。保留全部安全拒绝，不自动复飞或接入 T4。
+
+**2026-12-16 · [Step 10.5 C 离线开发](../artifacts/step10_5_20261216/README.md)**　离线 A–F 与针对审查意见的一次修复完成。按停止条件 A 等待[一次 T3-tracked 开发授权](../artifacts/step10_5_20261216/next.md)，仅核非冲突动态更新及许可连续性。不得自动启动、重飞或直接进入 T4。真正冲突另需 T4 统一入口和实测参考冲突。保持 DEVELOPMENT，C/D/E NOT_RUN。
+
 **2026-12-16 · [Step 10.4 诊断性 T2](../artifacts/step10_4_20261216/README.md)**　本次 B 有限范围通过，reviewer APPROVE。一次授权已消耗，停止。下一优先项登记为 C 真实动态冲突场景离线设计，尚未进入。后续保留时钟、制动及落地检测诊断，不自动复飞。
 
 **2026-12-16 · [Step 10.3 离线诊断](../artifacts/step10_3_20261216/README.md)**　按停止条件 B 暂停。下一次仅在另行授权后由主 Agent 预检同配置 T2，核对 odom_wait、callback_timing、/clock、执行槽与证书。未再触发也不证明根因消除。未申请授权、不重飞、不进入 C。

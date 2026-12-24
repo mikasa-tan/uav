@@ -8,3 +8,16 @@ src/CMakeLists.txt
 benchmark_haha.zip
 rebound_planner_BB.zip
 
+# Added for clean GitHub sync (exclude large artifacts and temp files)
+artifacts/
+.venv-dynamic-candidate/
+.codex/
+__pycache__/
+*.pyc
+*.pyo
+*.bag
+*.ulg
+*.zip
+*.bak
+
+

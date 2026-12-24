@@ -1,0 +1,21 @@
+<launch>
+  <arg name="optimized_pipeline" default="false"/>
+  <arg name="performance_trace" default="true"/>
+  <!-- No Gazebo, generator, flight controller or object truth input. -->
+  <arg name="python_exec" default="python3"/>
+  <arg name="rviz" default="true"/>
+  <param name="use_sim_time" value="true"/>
+  <include file="$(find dynamic_obstacle_sim)/launch/visual_depth_shadow.launch">
+    <arg name="optimized_pipeline" value="$(arg optimized_pipeline)"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="planning_frame" value="sim_world"/>
+    <!-- Recorded camera/vehicle geometry status, never obstacle state. -->
+    <arg name="geometry_source" value="gazebo_truth"/>
+    <arg name="depth_topic" value="/ego_truth/depth"/>
+    <arg name="camera_pose_topic" value="/ego_truth/camera_pose"/>
+    <arg name="odom_topic" value="/ego_truth/odom"/>
+  </include>
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="perception_replay_rviz"
+        args="-d $(find dynamic_obstacle_sim)/config/truth_shadow.rviz"/>
+</launch>

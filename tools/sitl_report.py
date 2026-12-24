@@ -19,14 +19,44 @@ PARAM_FILES = ['data/params_'+k+'.yaml' for k in
                ('dynamic_traj_server','ego_offboard_bridge','ego_shadow','mavros')]
 
 
+HIGH = 'MVP04-open-active-high'
+OPEN = ('MVP04-open-active', HIGH)
+CROSSINGS = {HIGH: 0.5, 'MVP03-origB': 2.0, 'MVP03-alignB': 2.61, 'MVP03-dual': 2.0, 'MVP03-dual-osc': 0.5, 'MVP04-open-active': 0.5}
+
+
+def base_scenario(scenario):
+    if scenario in CROSSINGS:
+        return 'T3'
+    return 'T1' if scenario == 'MVP03-C' else scenario.split('-')[0]
+
+
 def config_files(folder):
     external = PX4/'launch/mavros_posix_sitl_D435i.launch'
-    files = [ROOT/'tools/sitl_report.py', ROOT/'tools/sitl_gazebo.py', TOOLS/'sitl_shutdown.py',
+    files = [TOOLS/'viz_trace.py', ROOT/'tools/sitl_report.py', ROOT/'tools/sitl_gazebo.py', TOOLS/'sitl_shutdown.py',
              TOOLS/'sitl_ulog.py', ROOT/'tools/sitl_stage_g.py', ROOT/'tools/sitl.py', external, PX4/'launch/posix_sitl.launch',
-             TOOLS.parent/'launch/stage_G_tracking_sitl.launch', HISTORY/'truth_geometry.py',
+             TOOLS.parent/'launch/stage_G_tracking_sitl.launch', TOOLS/'stage_G_truth.py',
              TOOLS/'stage_G_mission.py', TOOLS/'stage_G_launch.sh', TOOLS/'today_sitl_capture.sh',
              TOOLS/'stage_G_env.bash', TOOLS/'today_sitl_collect_ulog.sh', TOOLS/'stage_G_analyze.py', TOOLS/'stage_G_static.py',
              TOOLS.parent/'models/iris2_imu_bias_check/model.sdf', folder/'bin/gzserver', folder/'commands.json',folder/'launch_config.json']
+    launch_mode = json.loads((folder/'commands.json').read_text())['launch'][-1] if (folder/'commands.json').exists() else None
+    if launch_mode == 'mvp04_high':
+        files.extend([TOOLS.parent/'launch/mvp04_high_speed_sitl.launch',
+                      ROOT/'src/ego_px4_static_bridge/scripts/offboard_bridge.py'])
+        files.extend(TOOLS.parent/'src/dynamic_obstacle_sim'/name for name in
+                     ('candidate_fallback.py','tracking_reference.py','tracking_brake.py',
+                      'brake_worker_proc.py','shadow_source.py'))
+        launch_mode = 'mvp04'
+    if launch_mode in ('mvp03', 'mvp04'):
+        files.extend(TOOLS.parent/'src/dynamic_obstacle_sim'/name for name in
+                     ('visual_tracking.py','prediction_geometry.py','prediction_ros.py','static_free_space.py'))
+        files.extend([ROOT/'src/planner/plan_manage/src/traj_server.cpp', ROOT/'devel/lib/ego_planner/traj_server',
+                      TOOLS.parent/('launch/mvp04_open_active_sitl.launch' if launch_mode == 'mvp04' else 'launch/mvp03_dynamic_avoidance_sitl.launch'),
+                      TOOLS.parent/'src/dynamic_obstacle_sim/collision_monitor.py',
+                      TOOLS.parent/'scripts/dynamic_candidate_refiner.py',
+                      TOOLS.parent/'scripts/visual_depth_tracker.py',
+                      TOOLS.parent/'src/dynamic_obstacle_sim/candidate_refiner.py'])
+        if launch_mode == 'mvp04':
+            files.append(ROOT/'src/proposal_a_gazebo_env/worlds/open_dynamic_world.world')
     return files
 
 
@@ -39,9 +69,29 @@ def validate_configuration(folder,report,commands,launch,config):
                 isinstance(v,str) and v for v in commands[key]):
             raise ValueError('invalid command '+key)
     mission=commands['mission']
-    if not (commands['launch'][-1]=='governed' and report['seed']==42
+    scenario = report['scenario']
+    mvp = scenario in CROSSINGS or scenario == 'MVP03-C'
+    expected_launch = 'mvp04' if scenario.startswith('MVP04-') else ('mvp03' if mvp else 'governed')
+    if scenario == HIGH:
+        expected_launch = 'mvp04_high'
+    if mvp:
+        tail = ['--goal-x', '6.2' if scenario == 'MVP04-open-active' else ('5.3' if scenario in ('MVP03-dual-osc', HIGH) else '4.5')]
+        if scenario in OPEN:
+            tail += ['--tracked-crossing', '--obstacle-x', '2.2',
+                     '--obstacle-delay', '0.5', '--obstacle-duration', '40.0', '--open-active'] + (['--high-speed'] if scenario == HIGH else [])
+        elif scenario == 'MVP03-dual-osc':
+            tail += ['--tracked-crossing', '--obstacle-x', '2.0',
+                     '--obstacle-delay', '0.5', '--obstacle-duration', '40.0', '--oscillating-crossing']
+        elif scenario in CROSSINGS:
+            tail += ['--tracked-crossing', '--obstacle-x', '2.25', '--obstacle-start-y', '-2.0',
+                     '--obstacle-delay', str(CROSSINGS[scenario]), '--obstacle-duration', '10.0']
+        if scenario == 'MVP03-dual':
+            tail.append('--dual-crossing')
+        if mission[mission.index('--goal-x'):] != tail:
+            raise ValueError('unexpected MVP03 mission')
+    if not (commands['launch'][-1]==expected_launch and report['seed']==42
             and mission[mission.index('--duration')+1]==str(report['duration_s'])
-            and mission[mission.index('--scenario')+1]==report['scenario'].split('-')[0]
+            and mission[mission.index('--scenario')+1]==base_scenario(scenario)
             and mission[mission.index('--xy-p')+1]=='2.0'
             and launch['endpoints']=={'/use_sim_time':True,'/mavros/gcs_url':'',
                                      '/mavros/fcu_url':'udp://:24540@localhost:34580'}
@@ -101,8 +151,9 @@ def assess(run, fp, scenario, errors=None):
     contacts = truth.get('gazebo_contacts')
     activated = analysis.get('activated_candidate_ids')
     tests = {
-        'scenario': lambda: (scene['name'] == scenario.split('-')[0] and
-                    (scene.get('fixture') == 'tracked_crossing') == (scenario == 'T3-tracked')),
+        'scenario': lambda: (scene['name'] == base_scenario(scenario) and
+                    (scene.get('fixture') == ('open_active_dual_crossing' if scenario in OPEN else ('oscillating_dual_crossing' if scenario == 'MVP03-dual-osc' else 'tracked_crossing')))
+                    == (scenario == 'T3-tracked' or scenario in CROSSINGS)),
         'conditions': lambda: (conditions['mode'] == 'governed' and conditions['xy_p_test'] == 2.0),
         'capture': lambda: (re.findall(r'^CAPTURE_EXIT (\S+)', mission, re.M) == ['0'] and
                    integrity['passed'] is True),
@@ -111,7 +162,7 @@ def assess(run, fp, scenario, errors=None):
         'landed': lambda: (shutdown['explicit_post_capture_landing'] is True and shutdown['landed'] is True),
         'rollback': lambda: (rollback['restored'] is True and math.isclose(
             rollback['value'], conditions['xy_p_before'], abs_tol=1e-6)),
-        'goal_stop': lambda: (analysis['goal'] == [2., 0., 1.2] and analysis['reached_and_stopped'] is True
+        'goal_stop': lambda: (analysis['goal'] == [6.2 if scenario == 'MVP04-open-active' else (5.3 if scenario in ('MVP03-dual-osc', HIGH) else (4.5 if scenario.startswith('MVP03-') else 2.)), 0., 1.2] and analysis['reached_and_stopped'] is True
                      and math.isfinite(analysis['longest_authorized_goal_stop_s']) and analysis['longest_authorized_goal_stop_s'] >= 2),
         'outputs': lambda: (type(analysis['tracking_output_count']) is int and type(analysis['exact_output_matches']) is int and analysis['tracking_output_count'] == analysis['exact_output_matches'] > 0),
         'permits': lambda: (analysis['unpermitted_position_command_count'] == 0 and
@@ -119,7 +170,7 @@ def assess(run, fp, scenario, errors=None):
                        'permit_gaps_before_land', 'revocations_after_first_command', 'bridge_stops'))),
         'uninterrupted': lambda: (analysis['auto_land_observed_s'] is None and analysis['first_break'] is None),
         'geometry': lambda: (truth['discrete_geometric_clear'] is True and
-                    len(truth['obstacles']) == len(scene['obstacles']) == int(scenario != 'T1')),
+                    len(truth['obstacles']) == len(scene['obstacles']) == (2 if scenario in ('MVP03-dual', 'MVP03-dual-osc', *OPEN) else int(base_scenario(scenario) != 'T1'))),
         'axis_limits': lambda: (0 <= truth['maximum_axis_speed_mps'] <= 1 and
                        0 <= truth['maximum_axis_acceleration_from_velocity_mps2'] <= 1),
         'contacts': lambda: (contacts['covered_command_interval'] is True and
@@ -128,6 +179,13 @@ def assess(run, fp, scenario, errors=None):
         'tracking': lambda: analysis['actual_tracking_position_error_m']['n'] == analysis['tracking_output_count']
                     and math.isfinite(analysis['actual_tracking_position_error_m']['p95']),
     }
+    if scenario == HIGH:
+        tests['axis_limits'] = lambda: (
+            0 <= truth['maximum_axis_speed_mps'] <= 1.5
+            and len(truth['axis_acceleration_mps2']) == 3
+            and all(0 <= x <= limit for x,limit in zip(truth['axis_acceleration_mps2'],(2.,2.,1.))))
+        base_tracking = tests['tracking']
+        tests['tracking'] = lambda: base_tracking() and 0 <= analysis['actual_tracking_position_error_m']['max'] <= .095
     if scenario == 'T2':
         audit = analysis.get('static_audit')
         if not isinstance(audit, dict):
@@ -164,7 +222,50 @@ def assess(run, fp, scenario, errors=None):
             audit.get('sample_count', 0) > 0
             and all(k in audit for k in ('first_truth_s','begin_s','end_s','last_truth_s'))
             and audit['first_truth_s'] <= audit['begin_s'] < audit['end_s'] <= audit['last_truth_s'])
-    if scenario.startswith('T3'):
+    if scenario in CROSSINGS:
+        def crossing():
+            config = evidence(fp/'generator_config.json', errors)
+            if scenario in ('MVP03-dual-osc', *OPEN):
+                obstacle, second = scene['obstacles']
+                expected_c1 = [2.2, 0., 1.6] if scenario in OPEN else [2.0, 0., .8]
+                expected_c2 = [4.6, 0., 1.6] if scenario in OPEN else [3.6, 0., .8]
+                expected_sz = [.6, .6, 3.2] if scenario in OPEN else [.6, .6, 1.6]
+                return (scene['generator_start_delay'] == config['start_delay'] == CROSSINGS[scenario]
+                        and config['duration'] == 40. and config['loop'] is True
+                        and [o['id'] for o in config['obstacles']] == [1, 2]
+                        and all(spec['motion'] == 'sinusoidal' and spec['model_name'] == obj['model']
+                                and (scenario != HIGH or (
+                                    math.isclose(spec['period'], 2*math.pi*1.35/1.5)
+                                    and math.isclose(sum(x*x for x in spec['amplitude']),1.35**2)
+                                    and spec['phase']==(-1.2 if spec['id']==1 else 1.2)))
+                                and spec['size'] == obj['size'] == expected_sz
+                                and spec['start'] == obj['start_world'] and obj['static'] is False
+                                for spec, obj in zip(config['obstacles'], scene['obstacles']))
+                        and obstacle['center_map'] == expected_c1
+                        and second['center_map'] == expected_c2)
+            if scenario == 'MVP03-dual':
+                obstacle, second = scene['obstacles']
+                if not (second['static'] is False and second['size'] == [.6,.6,1.6]
+                        and second['start_map'] == [3.5,3.,.8] and second['velocity_map'] == [0.,-.5,0.]
+                        and [o['id'] for o in config['obstacles']] == [1,2]
+                        and all(spec['model_name']==obj['model'] and spec['size']==obj['size']
+                                and spec['start']==obj['start_world'] and spec['velocity']==obj['velocity_world']
+                                for spec,obj in zip(config['obstacles'],scene['obstacles']))):
+                    return False
+            else:
+                obstacle, = scene['obstacles']
+            return (scene['generator_start_delay'] == config['start_delay'] == CROSSINGS[scenario]
+                    and config['duration'] == 10. and obstacle['static'] is False
+                    and obstacle['size'] == [.6, .6, 1.6] and obstacle['start_map'] == [2.25, -2., .8]
+                    and obstacle['velocity_map'] == [0., .5, 0.])
+        tests['crossing'] = crossing
+    if scenario in OPEN:
+        tests['horizontal_bypass'] = lambda: (
+            0.80 <= truth['uav_z_min'] and truth['uav_z_max'] <= 1.75
+            and truth['uav_abs_y_max'] >= 0.40
+            and any(c.get('status') == 'DYNAMIC_CANDIDATE' and c.get('published')
+                    for c in analysis.get('cycles', [])))
+    if base_scenario(scenario) == 'T3':
         tests['generator'] = lambda: (evidence(fp/'generator_config.json',errors)['seed']==42 and
             evidence(fp/'generator_graph.json',errors)['forbidden_subscribers']=={})
     checks = {}
@@ -175,6 +276,14 @@ def assess(run, fp, scenario, errors=None):
             errors.append(exception(key,exc))
             checks[key] = False
     return checks
+
+
+def dual_metrics(analysis):
+    peak=analysis['actual_tracking_position_error_m']['max']
+    return dict(max_tracking_error_m=peak,limit_m=.095,
+                tracking_limit_pass=type(peak) in (float,int) and math.isfinite(peak) and 0<=peak<=.095,
+                attempt_metrics=analysis.get('attempt_metrics'),
+                forward_progress=analysis.get('forward_progress'))
 
 
 def sections(folder, report, result, cleanup):
@@ -202,6 +311,15 @@ def sections(folder, report, result, cleanup):
         flight_checks = {k:v for k,v in checks.items() if k not in ('ulog','processes')}
         missing = [e['source']+': '+e['message'] for e in errors[start:]]
         flight = 'PASS' if all(flight_checks.values()) and all(exited(k) for k in ('mission','analysis','truth')) else 'FAIL'
+        if report['scenario']=='MVP03-dual-osc':
+            try:
+                report['dual_metrics']=dual_metrics(json.loads((run/'stage_G_analysis.json').read_text()))
+                if not report['dual_metrics']['tracking_limit_pass']:
+                    flight='FAIL'
+                    missing.append('maximum actual tracking error exceeds 0.095 m or invalid')
+            except (OSError,ValueError,KeyError,TypeError) as exc:
+                errors.append(exception('dual tracking evidence',exc))
+                flight='FAIL'
         section('flight',flight,'Stage G short flight, not full archive signoff',
                 ['data/stage_G_analysis.json','data/truth_geometry.json','data/integrity.json',
                  'data_fingerprint/mission.log','data_fingerprint/shutdown.json',
@@ -264,7 +382,7 @@ def sections(folder, report, result, cleanup):
             children=shutdown['children']
             if children['capture']!=dict(stop_requested=False,returncode=0):
                 raise ValueError('capture exit not verified')
-            for name in (['tf','generator'] if report['scenario'].startswith('T3') else ['tf']):
+            for name in (['tf','generator'] if base_scenario(report['scenario']) == 'T3' else ['tf']):
                 child=children[name]
                 if child['stop_requested'] is not True or child['returncode'] not in (0,-2,130):
                     raise ValueError('unexpected auxiliary exit: '+name)
@@ -301,7 +419,7 @@ def sections(folder, report, result, cleanup):
         section('archive',archive,'No capture requested',[],{})
     ok=report.get('exit_code')==0 and cleanup['status']=='PASS' and not errors
     if not dry:
-        ok=ok and gazebo==archive=='PASS' and checks.get('processes') is True and (
+        ok=ok and gazebo==archive=='PASS' and (report.get('scenario')!='MVP03-dual-osc' or flight=='PASS') and checks.get('processes') is True and (
             all(exited(k) for k in ('mission','launch','analysis','truth','gzip','ulog')) and
             type(exits.get('contacts')) is int and exits['contacts'] in (0,-2,130))
     status='PASS' if ok else 'BLOCKED' if report.get('state')=='BLOCKED' else 'FAIL'

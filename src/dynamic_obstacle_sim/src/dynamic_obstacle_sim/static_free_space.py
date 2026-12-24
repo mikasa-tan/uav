@@ -5,7 +5,6 @@ import time
 import threading
 from dynamic_obstacle_sim.risk_lifecycle import legal_retired_ids, retirements
 import numpy as np
-from scipy.ndimage import minimum_filter
 from dynamic_obstacle_sim.static_prior import alignment_map_id, REASON as PRIOR_REASON
 
 STATIC_POLICY = 'occupied_only_unknown_allowed'
@@ -71,6 +70,28 @@ def split(controls):
     return np.array([controls[0], a[0], b[0], c]), np.array([c, b[1], a[2], controls[3]])
 
 
+def padded_free(cells, padding):
+    """Cubic minimum filter, with occupied exterior and unknown allowed."""
+    free = cells != 100
+    if padding == 0:
+        return free
+    out = np.zeros(cells.shape, dtype=bool)
+    width = 2*padding+1
+    if min(cells.shape) < width:
+        return out
+    for axis in range(3):
+        free = np.moveaxis(free, axis, 0)
+        covered = 1
+        while covered < width:
+            # Join adjacent or overlapping intervals, never skip a voxel.
+            shift = min(covered, width-covered)
+            free = free[:-shift] & free[shift:]
+            covered += shift
+        free = np.moveaxis(free, 0, axis)
+    out[padding:-padding, padding:-padding, padding:-padding] = free
+    return out
+
+
 class FreeGrid:
     @property
     def last_verify_detail(self):
@@ -132,10 +153,10 @@ class FreeGrid:
                     and previous.body_extent==self.body_extent and previous.resolution==self.resolution
                     and np.array_equal(previous.origin,self.origin) and np.array_equal(previous.shape,self.shape)
                     and np.array_equal(previous.center_free,self.center_free)):
-                self.center_free=previous.center_free
+                self.center_free,self.prefix=previous.center_free,previous.prefix
             return
         cells = np.asarray(msg.cells)
-        if cells.ndim != 1 or cells.size != int(np.prod(self.shape)) or not np.isin(cells, [-1, 0, 100]).all():
+        if cells.ndim != 1 or cells.size != int(np.prod(self.shape)) or np.any((cells != -1) & (cells != 0) & (cells != 100)):
             raise ValueError('map_invalid_cells')
         padding = int(math.ceil(self.body_extent/self.resolution))
         if padding > 2000:
@@ -154,11 +175,9 @@ class FreeGrid:
             return
         # Match EGO's optimistic unknown-space policy, without rewriting sensor evidence.
         # The cube encloses the body sphere; outside the snapshot remains blocked.
-        free = minimum_filter((self.cells != 100).astype(np.uint8),
-                              size=2*padding+1, mode='constant', cval=0)
-        self.center_free = free.astype(bool)
-        blocked = np.pad(1-free, ((1, 0),)*3).astype(np.int32)
-        self.prefix = blocked.cumsum(0, dtype=np.int32).cumsum(1, dtype=np.int32).cumsum(2, dtype=np.int32)
+        self.center_free = padded_free(self.cells, padding)
+        self.center_free.flags.writeable = False
+        self.prefix = None  # same exact slice queries as the compact map
         self.eps = 1e-6
 
     def body_counts(self, point):
@@ -218,6 +237,30 @@ class FreeGrid:
             return 'map_stale'
         return None
 
+    def known_distance(self, position, direction, limit=3.):
+        """Voxel traversal along the motion ray. Compact occupancy has no free evidence."""
+        if self.cells is None:
+            raise ValueError('known_free_evidence_required')
+        norm = np.linalg.norm(direction)
+        if norm < 1e-9:
+            return 0.
+        ray = direction / norm
+        p = (position - self.origin) / self.resolution
+        cell = np.floor(p).astype(int)
+        step = np.sign(ray).astype(int)
+        stride = np.divide(self.resolution, np.abs(ray), out=np.full(3, np.inf), where=ray!=0)
+        edge = cell + (ray > 0)
+        next_hit = np.divide((edge-p)*self.resolution, ray, out=np.full(3,np.inf), where=ray!=0)
+        distance = 0.
+        while distance < limit:
+            if np.any(cell < 0) or np.any(cell >= self.shape) or self.cells[tuple(cell)] != 0:
+                return distance
+            axis = int(np.argmin(next_hit))
+            distance = next_hit[axis]
+            cell[axis] += step[axis]
+            next_hit[axis] += stride[axis]
+        return limit
+
     def free_box(self, lo, hi):
         """True means no recorded occupied voxel or boundary intersects the padded box."""
         if np.any(lo < 0) or np.any(hi >= self.shape) or np.any(lo > hi):
@@ -241,8 +284,8 @@ class FreeGrid:
     def corridors(self, spans, points, displacement, deadline=None):
         def budget():
             if deadline is not None and time.perf_counter()>=deadline:raise ValueError("compute_budget_exceeded")
-        def grow(lo,hi):
-            limit=min(int(math.ceil(displacement/self.resolution)),200)
+        limit=min(int(math.ceil(displacement/self.resolution)),200)
+        def grow(lo,hi,box_free=self.free_box):
             for axis in range(3):
                 for sign in (-1,1):
                     left,right=0,limit
@@ -251,7 +294,7 @@ class FreeGrid:
                         distance=(left+right+1)//2;a,b=lo.copy(),hi.copy()
                         if sign<0:a[axis]-=distance
                         else:b[axis]+=distance
-                        if self.free_box(a,b):left=distance
+                        if box_free(a,b):left=distance
                         else:right=distance-1
                     if sign<0:lo[axis]-=left
                     else:hi[axis]+=left
@@ -264,19 +307,47 @@ class FreeGrid:
                 lower,upper=grow(lo,hi)
                 return [(np.eye(len(points)),lower,upper)]
         except ValueError:pass
+        # Build a local 3D prefix sum over only the reachable ROI around points
+        # (typically ~60x60x30 voxels, <1 ms vs ~25 ms for a full 240x200x40 grid).
+        box_free=self.free_box
+        if self.prefix is None:
+            try:
+                hlo,hhi=self.indices(points)
+                roi_lo=np.maximum(0,hlo-limit)
+                roi_hi=np.minimum(self.shape,hhi+limit+1)
+                sub=~self.center_free[roi_lo[0]:roi_hi[0],roi_lo[1]:roi_hi[1],roi_lo[2]:roi_hi[2]]
+                lp=np.zeros(tuple(int(s)+1 for s in sub.shape),dtype=np.int32)
+                lp[1:,1:,1:]=sub
+                np.cumsum(lp[1:,1:,1:],axis=0,out=lp[1:,1:,1:])
+                np.cumsum(lp[1:,1:,1:],axis=1,out=lp[1:,1:,1:])
+                np.cumsum(lp[1:,1:,1:],axis=2,out=lp[1:,1:,1:])
+                r0,r1,r2=int(roi_lo[0]),int(roi_lo[1]),int(roi_lo[2])
+                s0,s1,s2=int(roi_hi[0]),int(roi_hi[1]),int(roi_hi[2])
+                def local_free_box(a,b):
+                    x,y,z=int(a[0]),int(a[1]),int(a[2])
+                    u,v,w=int(b[0])+1,int(b[1])+1,int(b[2])+1
+                    if x<0 or y<0 or z<0 or u>self.shape[0] or v>self.shape[1] or w>self.shape[2] or x>=u or y>=v or z>=w:
+                        return False
+                    if x>=r0 and y>=r1 and z>=r2 and u<=s0 and v<=s1 and w<=s2:
+                        x-=r0;y-=r1;z-=r2;u-=r0;v-=r1;w-=r2
+                        return int(lp[u,v,w]-lp[x,v,w]-lp[u,y,w]-lp[u,v,z]+lp[x,y,w]+lp[x,v,z]+lp[u,y,z]-lp[x,y,z])==0
+                    return self.free_box(a,b)
+                box_free=local_free_box
+            except ValueError:
+                pass
         result = []
         stack = [(matrix, 0) for matrix, _ in reversed(spans)]
         while stack:
             budget()
             matrix, depth = stack.pop()
             lo, hi = self.indices(matrix@points)
-            if not self.free_box(lo, hi):
+            if not box_free(lo, hi):
                 if depth >= 4:
                     raise ValueError('static_seed_intersects_occupied_or_boundary')
                 left, right = split(matrix)
                 stack.extend([(right, depth+1), (left, depth+1)])
                 continue
-            lower,upper=grow(lo,hi)
+            lower,upper=grow(lo,hi,box_free)
             result.append((matrix, lower, upper))
             if len(result)+len(stack) > 256:
                 raise ValueError('static_corridor_work_limit')

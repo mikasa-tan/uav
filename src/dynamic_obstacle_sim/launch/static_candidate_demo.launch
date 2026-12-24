@@ -1,0 +1,26 @@
+<launch>
+  <arg name="python_exec" default="python3"/>
+  <arg name="scene" default="wall"/>
+  <node pkg="dynamic_obstacle_sim" type="candidate_refiner_fixture.py" name="candidate_demo_fixture"
+        output="screen" required="true" clear_params="true">
+    <param name="case" value="crossing"/>
+    <param name="static_case" value="$(arg scene)"/>
+  </node>
+  <group ns="candidate_demo">
+    <include file="$(find dynamic_obstacle_sim)/launch/candidate_refinement.launch">
+      <arg name="python_exec" value="$(arg python_exec)"/>
+      <arg name="trajectory_topic" value="/candidate_demo_fixture/trajectory"/>
+      <arg name="input_topic" value="/candidate_demo_fixture/observations"/>
+      <arg name="map_topic" value="/candidate_demo_fixture/voxel_snapshot"/>
+      <arg name="prediction_topic" value="/candidate_demo/predictions"/>
+      <arg name="start_predictor" value="true"/>
+      <arg name="require_static" value="true"/>
+      <!-- Fixed synthetic regression geometry; these are not the vehicle operating limits. -->
+      <arg name="prediction_horizon" value="5.0"/>
+      <arg name="horizon" value="4.0"/>
+      <arg name="max_speed" value="3.0"/>
+      <arg name="max_acc" value="5.0"/>
+      <arg name="alignment_confirmed" value="true"/>
+    </include>
+  </group>
+</launch>

@@ -1,0 +1,97 @@
+<launch>
+  <!-- Start one Gazebo world first, and run only one obstacle generator.
+       mixed is self-contained; other scenario names load config/NAME.yaml.
+       Motion parameters below fit the 12 x 10 m room for an 8 s episode.
+       Longer episodes require checking the paths against walls and shelves.
+       seed and episode affect observation noise, not the configured paths. -->
+  <arg name="scenario" default="mixed"/>
+  <arg name="seed" default="42"/>
+  <arg name="episode" default="0"/>
+  <arg name="spawn_models" default="true"/>
+
+  <!-- These timing arguments apply to mixed only; legacy YAML keeps its timing.
+       loop=true teleports obstacles to their starts at each episode boundary.
+       Use loop:=false for a single episode, followed by a hold at the end. -->
+  <arg name="duration" default="8.0"/>
+  <arg name="loop" default="false"/>
+  <arg name="start_delay" default="1.0"/>
+
+  <param name="/use_sim_time" value="true" type="bool"/>
+
+  <!-- One node publishes one array containing all five obstacles and owns
+       /dynamic_obstacles/restart. Multiple copies would share absolute names.
+       clear_params removes stale private parameters when changing scenarios. -->
+  <node pkg="dynamic_obstacle_sim" type="dynamic_obstacle_generator.py"
+        name="dynamic_obstacle_generator" output="screen" required="true"
+        clear_params="true">
+
+    <!-- Backward compatibility: scenario:=crossing still loads crossing.yaml. -->
+    <rosparam unless="$(eval arg('scenario') == 'mixed')" command="load"
+              file="$(find proposal_a_gazebo_env)/config/$(arg scenario).yaml"/>
+
+    <!-- mixed needs no extra YAML file. All positions are world-frame metres.
+         All boxes have centre z=0.8 and height 1.6, so their bottoms are z=0.
+         room_obstacle_0 intentionally reuses the same-sized model in 11.world;
+         the current generator warns if a model exists, then drives that model. -->
+    <rosparam if="$(eval arg('scenario') == 'mixed')" subst_value="true">
+      frame_id: world
+      gazebo_reference_frame: world
+      update_rate: 50.0
+      publish_rate: 20.0
+      duration: $(arg duration)
+      loop: $(arg loop)
+      start_delay: $(arg start_delay)
+      position_noise_std: [0.05, 0.05, 0.02]
+      velocity_noise_std: [0.08, 0.08, 0.03]
+
+      obstacles:
+        # 0: cross the room's x-axis, y=-2.4 to y=2.4 in 8 s.
+        - id: 0
+          model_name: room_obstacle_0
+          motion: crossing
+          start: [-1.5, -2.4, 0.8]
+          velocity: [0.0, 0.6, 0.0]
+          size: [0.6, 0.6, 1.6]
+
+        # 1: approach from the east, x=4.5 to x=0.5 in 8 s.
+        - id: 1
+          model_name: room_obstacle_1
+          motion: head_on
+          start: [4.5, 0.0, 0.8]
+          velocity: [-0.5, 0.0, 0.0]
+          size: [0.6, 0.6, 1.6]
+
+        # 2: move slowly eastward in the western part of the room.
+        - id: 2
+          model_name: room_obstacle_2
+          motion: constant_velocity
+          start: [-4.5, 1.8, 0.8]
+          velocity: [0.2, 0.0, 0.0]
+          size: [0.6, 0.6, 1.6]
+
+        # 3: accelerate eastward; speed increases from 0.1 to 0.58 m/s.
+        - id: 3
+          model_name: room_obstacle_3
+          motion: constant_acceleration
+          start: [0.5, -2.2, 0.8]
+          velocity: [0.1, 0.0, 0.0]
+          acceleration: [0.06, 0.0, 0.0]
+          size: [0.6, 0.6, 1.6]
+
+        # 4: move west, then turn south at t=4 s (an abrupt velocity change).
+        - id: 4
+          model_name: room_obstacle_4
+          motion: sharp_turn
+          start: [3.8, 2.6, 0.8]
+          velocity: [-0.3, 0.0, 0.0]
+          turn_time: 4.0
+          velocity_after: [0.0, -0.25, 0.0]
+          size: [0.6, 0.6, 1.6]
+    </rosparam>
+
+    <!-- CLI overrides apply to both mixed and legacy YAML scenarios. -->
+    <param name="seed" value="$(arg seed)" type="int"/>
+    <param name="episode" value="$(arg episode)" type="int"/>
+    <param name="spawn_models" value="$(arg spawn_models)" type="bool"/>
+  </node>
+</launch>

@@ -49,6 +49,7 @@ namespace ego_planner
     BsplineOptimizer::Ptr bspline_optimizer_rebound_;
 
     int continous_failures_count_{0};
+    bool source_geometry_retime_{false};
 
     void updateTrajInfo(const UniformBspline &position_traj, const ros::Time time_now);
 

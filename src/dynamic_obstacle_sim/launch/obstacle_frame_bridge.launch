@@ -1,0 +1,15 @@
+<launch>
+  <!-- Start only when a measured, fixed world/map TF is already available. -->
+  <arg name="python_exec" default="python3"/>
+  <arg name="output_topic" default="/dynamic_obstacles/map"/>
+  <arg name="source_frame" default="world"/>
+  <arg name="target_frame" default="map"/>
+  <arg name="max_observation_age" default="0.2"/>
+  <node pkg="dynamic_obstacle_sim" type="obstacle_frame_bridge.py"
+        name="obstacle_frame_bridge" launch-prefix="$(arg python_exec)" output="screen" required="true">
+    <remap from="/dynamic_obstacles/map" to="$(arg output_topic)"/>
+    <param name="source_frame" value="$(arg source_frame)"/>
+    <param name="target_frame" value="$(arg target_frame)"/>
+    <param name="max_observation_age" value="$(arg max_observation_age)"/>
+  </node>
+</launch>

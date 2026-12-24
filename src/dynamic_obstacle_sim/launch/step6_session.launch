@@ -1,0 +1,25 @@
+<launch>
+  <!-- Explicit current-session candidate; never load a dated default calibration. -->
+  <arg name="alignment_file"/>
+  <arg name="python_exec" default="python3"/>
+  <arg name="alignment_confirmed" default="false"/>
+  <arg name="scenario" default="crossing"/>
+  <arg name="duration" default="8.0"/>
+  <arg name="start_delay" default="3.0"/>
+  <arg name="start_generator" default="true"/>
+  <arg name="loop" default="true"/>
+  <rosparam command="load" file="$(arg alignment_file)" ns="/step6_alignment"/>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="step6_alignment_tf"
+        args="/step6_alignment" required="true" output="screen"/>
+  <include if="$(arg start_generator)" file="$(find proposal_a_gazebo_env)/launch/dynamic_obstacles.launch">
+    <arg name="scenario" value="$(arg scenario)"/>
+    <arg name="duration" value="$(arg duration)"/>
+    <arg name="start_delay" value="$(arg start_delay)"/>
+    <arg name="loop" value="$(arg loop)"/>
+  </include>
+  <include file="$(find dynamic_obstacle_sim)/launch/obstacle_frame_bridge.launch"/>
+  <include file="$(find dynamic_obstacle_sim)/launch/ego_static_candidate_shadow.launch">
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="alignment_confirmed" value="$(arg alignment_confirmed)"/>
+  </include>
+</launch>

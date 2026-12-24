@@ -12,6 +12,37 @@ def stats(x):
  a=np.asarray(x,float)
  return dict(n=len(a),mean=float(np.mean(a)),p50=float(np.percentile(a,50)),p95=float(np.percentile(a,95)),p99=float(np.percentile(a,99)),max=float(np.max(a))) if len(a) else None
 
+def attempt_metrics(details):
+ # Preserve every recorded release, including failures before a solve and
+ # post-abort callbacks. Also report the active governor cohort separately.
+ def summarize(rows):
+  times=[r['processing_ms'] for r in rows if r.get('processing_ms') is not None]
+  return dict(attempts=len(rows),failed=sum(not r.get('published') for r in rows),
+              missing_times=len(rows)-len(times),processing_ms=stats(times))
+ return dict(all_releases=summarize(details),
+             governed=summarize([r for r in details if r.get('tracking_governor')]))
+
+def progress_metrics(times,feedback,goal):
+ # Whole command interval and the interior of the start-to-goal axis.
+ # Integrate left samples over actual time, never discard negative velocities.
+ direction=np.asarray(goal)-feedback[0,:3]
+ length=float(np.linalg.norm(direction))
+ if not length>0 or len(times)<2:return None
+ direction/=length
+ distance=(feedback[:,:3]-feedback[0,:3])@direction
+ speed=feedback[:,3:6]@direction
+ dt=np.diff(times)
+ if np.any(dt<0):raise ValueError('nonmonotone output clock')
+ def window(mask):
+  if not mask.any():return None
+  v=speed[:-1][mask];dur=dt[mask]
+  return dict(duration_s=float(dur.sum()),minimum_mps=float(v.min()),
+              stall_s=float(dur[(v>=0)&(v<.05)].sum()),reverse_s=float(dur[v<0].sum()),
+              reverse_m=float(np.maximum(-v,0)@dur))
+ return dict(axis=direction.tolist(),full=window(dt>0),
+             cruise=window((dt>0)&(distance[:-1]>=.5)&(distance[:-1]<=length-.5)),
+             cruise_endpoint_exclusion_m=.5,stall_threshold_mps=.05)
+
 def xyz(v):return [v.x,v.y,v.z]
 def analyze(run):
  commands=[];outputs=[];odom=[];details=[];truth=[];goal=None;revokes=[];permits={};command_ids=[]
@@ -32,6 +63,7 @@ def analyze(run):
     i=m.name.index('iris');truth.append([t.to_sec()]+xyz(m.pose[i].position)+xyz(m.twist[i].linear))
  c=np.array(commands);o=np.array(odom);m=np.array(outputs)
  result=inspect(run)
+ result['attempt_metrics']=attempt_metrics(details)
  result['source_fingerprint']=str(run.parent/(run.name+'_fingerprint'))
  scenario=Path(result['source_fingerprint'])/'scenario.json'
  result['scenario']=json.loads(scenario.read_text()) if scenario.exists() else {'name':'G1'}
@@ -83,6 +115,7 @@ def analyze(run):
   feedback=np.array([np.interp(m[:,0],o[:,0],o[:,i]) for i in range(1,7)]).T
   result['actual_tracking_position_error_m']=stats(np.linalg.norm(m[:,1:4]-feedback[:,:3],axis=1))
   result['actual_tracking_velocity_error_mps']=stats(np.linalg.norm(m[:,4:7]-feedback[:,3:6],axis=1))
+  if goal:result['forward_progress']=progress_metrics(m[:,0],feedback,goal)
   start_hold=None;longest=0.;completion=None
   for i,row in enumerate(m):
    stable=goal is not None and np.linalg.norm(feedback[i,:3]-goal)<.05 and np.linalg.norm(feedback[i,3:6])<.03 and np.linalg.norm(row[4:7])<.03

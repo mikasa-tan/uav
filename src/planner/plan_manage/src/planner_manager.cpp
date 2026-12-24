@@ -1,5 +1,6 @@
 // #include <fstream>
 #include <plan_manage/planner_manager.h>
+#include <plan_manage/source_time_scaling.h>
 #include <thread>
 
 namespace ego_planner
@@ -21,6 +22,10 @@ namespace ego_planner
     nh.param("manager/feasibility_tolerance", pp_.feasibility_tolerance_, 0.0);
     nh.param("manager/control_points_distance", pp_.ctrl_pt_dist, -1.0);
     nh.param("manager/planning_horizon", pp_.planning_horizen_, 5.0);
+    bool shadow_only = false;
+    nh.param("fsm/shadow_single_plan", shadow_only, false);
+    nh.param("manager/source_geometry_retime", source_geometry_retime_, false);
+    source_geometry_retime_ = source_geometry_retime_ && shadow_only;
 
     local_data_.traj_id_ = 0;
     grid_map_.reset(new GridMap);
@@ -51,7 +56,7 @@ namespace ego_planner
     cout << "start: " << start_pt.transpose() << ", " << start_vel.transpose() << "\ngoal:" << local_target_pt.transpose() << ", " << local_target_vel.transpose()
          << endl;
 
-    if ((start_pt - local_target_pt).norm() < 0.2)
+    if ((start_pt - local_target_pt).norm() < 0.01)
     {
       cout << "Close to goal" << endl;
       continous_failures_count_++;
@@ -238,6 +243,18 @@ namespace ego_planner
 
     /*** STEP 3: REFINE(RE-ALLOCATE TIME) IF NECESSARY ***/
     UniformBspline pos = UniformBspline(ctrl_pts, 3, ts);
+    if (source_geometry_retime_)
+    {
+      // A proposal source is consumed as geometry by the candidate refiner;
+      // it is never an executable handover. Preserve the collision-checked
+      // curve exactly while uniformly slowing its parameterization. Actual
+      // command C2 and PVA are constructed and certified downstream.
+      const double scale = sourceTimeScale(pos, pp_.max_vel_, pp_.max_acc_);
+      if (!std::isfinite(scale))
+        return false;
+      ts *= scale;
+      pos = UniformBspline(ctrl_pts, 3, ts);
+    }
     pos.setPhysicalLimits(pp_.max_vel_, pp_.max_acc_, pp_.feasibility_tolerance_);
 
     double ratio;

@@ -1,0 +1,44 @@
+# Default Proposal A development configuration (D_alloc only; NOT formally frozen)
+horizon: 3.0
+dt_knot: 0.25
+num_spans: 12
+spline_degree: 3
+
+# UAV dynamics aligned with current SITL offboard_bridge.py hard limits (per-axis)
+max_vel_axis: 1.0
+max_acc_axis: 1.0
+robot_radius: 0.40
+tracking_error_bound: 0.03
+geo_margin: 0.02
+
+# Frozen CV predictor & base scale c_{i,s}(X) > 0
+predictor_type: cv
+scale_floor: 0.05
+scale_sigma_pos: 0.03
+scale_sigma_vel: 0.08
+scale_accel_coeff: 0.04
+
+# Dual-guided log-shape rule (dimensionless, renamed log_scale_max to avoid confusion with speed)
+dual_iterations: 2
+dual_step: 0.25
+log_scale_max: 0.50
+proxy_q_tilde: 1.0
+proxy_recovery_kappa: 200.0
+
+# QP objective weights
+weight_smooth: 1.0
+weight_goal: 2.0
+weight_ref: 0.5
+
+# Solver tolerances & budget
+osqp_eps_abs: 1.0e-5
+osqp_eps_rel: 1.0e-5
+osqp_max_iter: 2000
+online_budget_s: 0.09
+max_normal_updates: 2
+
+# Calibration target (primary + sensitivity grid)
+delta_H: 0.05
+delta_H_grid: [0.10, 0.05, 0.03, 0.01]
+gt_error_bound: 0.0
+sample_grid_dt: 0.05

@@ -1,4 +1,0 @@
-unmatched stamps [68639222051] []
-backsteps [(11290000000, 11287000000), (30914000000, 30913000000), (52523000000, 52521000000), (53214000000, 53213000000), (53822000000, 53794000000), (53794000000, 53793000000), (57060000000, 57059000000), (66124000000, 66123000000), (71087000000, 71079000000)]
-contact window exact ms True
-ULog events [(17.3, '[commander] Takeoff detected\t'), (150.184, '[commander] Landing detected\t'), (152.044, '[commander] Takeoff detected\t'), (163.744, '[commander] Landing detected\t'), (165.748, '[commander] Disarmed by landing\t')]

@@ -1,0 +1,10 @@
+<launch>
+  <arg name="python_exec" default="python3"/>
+  <arg name="performance_trace" default="true"/>
+  <include file="$(find dynamic_obstacle_sim)/launch/perception_replay.launch">
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="rviz" value="false"/>
+    <arg name="optimized_pipeline" value="true"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+  </include>
+</launch>

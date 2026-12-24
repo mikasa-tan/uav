@@ -1,0 +1,23 @@
+# MAVROS topics and 640x480/16UC1 depth checked against terminal output, 2026-10-20.
+# Fixed extrinsics derived from the supplied SDFs; mapping still needs runtime verification.
+planning_frame: map
+# iris2 contains model "iris" with an identity base_link pose.
+body_frame: base_link
+pose_topic: /mavros/local_position/pose
+# This must be MAVROS velocity_local (ENU numbers), NOT velocity_body.
+velocity_topic: /mavros/local_position/velocity_local
+depth_topic: /camera/depth/image_raw
+camera_info_topic: /camera/depth/camera_info
+# Match the observed Image frame; the SDF link with this name is not itself optical.
+camera_optical_frame: 'D435i::camera_depth_frame'
+use_tf_extrinsics: false
+extrinsic_confirmed: true
+# Compose SDF xyz/rpy: mount [0.12,0,0.02,1.5708,0,1.5708],
+# depth link [0.0325,0,0,3.14,-1.57,1.57], then optical frame pose in sensor rpy [-pi/2,0,-pi/2].
+# Translation is the optical centre in body (m); quaternion xyzw maps optical vectors to body FLU.
+camera_translation: [0.119999880621, 0.0325, 0.02]
+camera_quaternion: [-0.500399524228, 0.499203354881, -0.500794172916, 0.499601364090]
+# Keep 0.10 s: observed pose intervals are 0.032-0.036 s; no widening is needed.
+max_pose_gap: 0.10
+# Absolute z in map, shared with control.launch takeoff_z; not height above ground.
+goal_z: 1.2

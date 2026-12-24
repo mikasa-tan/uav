@@ -1,7 +1,7 @@
 {
   "stage": "DEVELOPMENT",
   "transitions": [],
-  "manifest_sha256": "74db00aecbd4da23d698fce58020707163ab29d215728d11e7466fe56feb417c",
+  "manifest_sha256": "3b13801b59a6b07fa9c31bb358a5b209edb4167214bd2dc3599d1ddf5ba3534c",
   "freeze": "INCOMPLETE",
   "D_cert": "NOT_CREATED",
   "D_test": "NOT_CREATED",

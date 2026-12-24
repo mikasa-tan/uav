@@ -1,0 +1,18 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/home/hanning/catkin_ws_xtdrone/devel/lib/python3/dist-packages",
+        "/home/hanning/r3live_ws/devel/lib/python3/dist-packages",
+        "/home/hanning/ws_livox/devel/lib/python3/dist-packages",
+        "/home/hanning/catkin_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages",
+        "/usr/lib/python3/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/hanning/catkin_ws_xtdrone/devel/lib/python3/dist-packages",
+        "/home/hanning/r3live_ws/devel/lib/python3/dist-packages",
+        "/home/hanning/ws_livox/devel/lib/python3/dist-packages",
+        "/home/hanning/catkin_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages",
+        "/usr/lib/python3/dist-packages"
+    ]
+}

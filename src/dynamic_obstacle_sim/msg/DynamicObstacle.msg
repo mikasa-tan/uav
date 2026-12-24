@@ -1,0 +1,10 @@
+uint32 id
+string model_name
+string motion_type
+geometry_msgs/Pose pose
+geometry_msgs/Twist twist
+geometry_msgs/Accel accel
+geometry_msgs/Vector3 size
+float64 radius
+float64[9] position_covariance
+float64[9] velocity_covariance

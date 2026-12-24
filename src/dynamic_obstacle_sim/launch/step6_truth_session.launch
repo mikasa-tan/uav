@@ -1,0 +1,54 @@
+<launch>
+  <!-- Shadow only. Requires iris_fusion_truth.sdf to have been loaded by Gazebo. -->
+  <arg name="python_exec" default="python3"/>
+  <arg name="loop" default="true"/>
+  <arg name="duration" default="8.0"/>
+  <arg name="visual_input" default="true"/>
+  <arg name="optimized_pipeline" default="false"/>
+  <arg name="performance_trace" default="true"/>
+  <arg name="start_generator" default="true"/>
+  <arg name="obstacle_config" default="$(find dynamic_obstacle_sim)/config/truth_crossing.yaml"/>
+  <arg name="camera_params" default="$(find ego_px4_static_bridge)/config/camera_intrinsics.yaml"/>
+  <arg name="user_config" default="$(find ego_px4_static_bridge)/config/user.yaml"/>
+  <node pkg="dynamic_obstacle_sim" type="gazebo_truth_bridge.py" name="gazebo_truth_bridge"
+        launch-prefix="$(arg python_exec)" clear_params="true" required="true" output="screen">
+    <rosparam command="load" file="$(arg user_config)"/>
+    <rosparam command="load" file="$(arg camera_params)"/>
+  </node>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="step6_truth_world_tf"
+        args="0 0 0 0 0 0 world sim_world" required="true"/>
+  <node if="$(arg start_generator)" pkg="dynamic_obstacle_sim" type="dynamic_obstacle_generator.py"
+        name="dynamic_obstacle_generator" launch-prefix="$(arg python_exec)" clear_params="true" required="true" output="screen">
+    <rosparam command="load" file="$(arg obstacle_config)"/>
+    <param name="loop" value="$(arg loop)" type="bool"/>
+    <param name="duration" value="$(arg duration)" type="double"/>
+  </node>
+  <include unless="$(arg visual_input)" file="$(find dynamic_obstacle_sim)/launch/obstacle_frame_bridge.launch">
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="target_frame" value="sim_world"/>
+    <arg name="output_topic" value="/dynamic_obstacles/sim_world"/>
+  </include>
+  <include unless="$(arg visual_input)" file="$(find dynamic_obstacle_sim)/launch/ego_static_candidate_shadow.launch">
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="camera_params" value="$(arg camera_params)"/>
+    <arg name="planning_frame" value="sim_world"/>
+    <arg name="geometry_source" value="gazebo_truth"/>
+    <arg name="snapshot_period" value="0.2"/>
+    <arg name="odom_topic" value="/ego_truth/odom"/>
+    <arg name="camera_pose_topic" value="/ego_truth/camera_pose"/>
+    <arg name="depth_topic" value="/ego_truth/depth"/>
+    <arg name="input_topic" value="/dynamic_obstacles/sim_world"/>
+    <arg name="alignment_confirmed" value="false"/>
+  </include>
+  <include if="$(arg visual_input)" file="$(find dynamic_obstacle_sim)/launch/visual_depth_shadow.launch">
+    <arg name="optimized_pipeline" value="$(arg optimized_pipeline)"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="camera_params" value="$(arg camera_params)"/>
+    <arg name="planning_frame" value="sim_world"/>
+    <arg name="geometry_source" value="gazebo_truth"/>
+    <arg name="odom_topic" value="/ego_truth/odom"/>
+    <arg name="camera_pose_topic" value="/ego_truth/camera_pose"/>
+    <arg name="depth_topic" value="/ego_truth/depth"/>
+  </include>
+</launch>

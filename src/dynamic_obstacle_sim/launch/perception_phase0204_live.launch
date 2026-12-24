@@ -1,0 +1,22 @@
+<launch>
+  <!-- Gazebo simulation and shadow planning; no command bridge or bag recorder. -->
+  <arg name="python_exec" default="python3"/>
+  <arg name="gui" default="false"/>
+  <arg name="performance_trace" default="true"/>
+  <arg name="obstacle_config" default="$(find dynamic_obstacle_sim)/config/truth_crossing.yaml"/>
+  <env name="GAZEBO_MODEL_PATH" value="$(find dynamic_obstacle_sim)/models:$(find px4)/Tools/sitl_gazebo/models:$(optenv GAZEBO_MODEL_PATH)"/>
+  <env name="GAZEBO_PLUGIN_PATH" value="$(optenv LD_LIBRARY_PATH):$(optenv GAZEBO_PLUGIN_PATH)"/>
+  <include file="$(find proposal_a_gazebo_env)/launch/px4_room_fixed.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="interactive" value="false"/>
+    <arg name="world" value="$(find proposal_a_gazebo_env)/worlds/visual_acceptance_room.world"/>
+    <arg name="sdf" value="$(find dynamic_obstacle_sim)/models/iris_fusion_truth.sdf"/>
+  </include>
+  <include file="$(find dynamic_obstacle_sim)/launch/step6_truth_session.launch">
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="visual_input" value="true"/>
+    <arg name="optimized_pipeline" value="true"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+    <arg name="obstacle_config" value="$(arg obstacle_config)"/>
+  </include>
+</launch>

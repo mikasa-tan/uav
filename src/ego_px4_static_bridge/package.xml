@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>ego_px4_static_bridge</name><version>0.1.0</version>
+  <description>Reference ROS 1 Gazebo static-obstacle integration for EGO and MAVROS.</description>
+  <maintainer email="example@example.com">Simulation user</maintainer>
+  <license>GPL-3.0-only</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend><exec_depend>message_filters</exec_depend>
+  <exec_depend>tf</exec_depend><exec_depend>tf2_ros</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend><exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend><exec_depend>std_srvs</exec_depend>
+  <exec_depend>mavros_msgs</exec_depend><exec_depend>quadrotor_msgs</exec_depend>
+  <exec_depend>ego_planner</exec_depend><exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-tk</exec_depend><exec_depend>rosgraph</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend><exec_depend>rviz</exec_depend>
+  <exec_depend>rosbag</exec_depend><exec_depend>proposal_a_gazebo_env</exec_depend>
+</package>

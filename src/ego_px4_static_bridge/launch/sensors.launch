@@ -1,0 +1,7 @@
+<launch>
+  <arg name="user_config" default="$(find ego_px4_static_bridge)/config/user.yaml"/>
+  <param name="/use_sim_time" value="true"/>
+  <node pkg="ego_px4_static_bridge" type="state_camera_bridge.py" name="state_camera_bridge" output="screen" required="true">
+    <rosparam command="load" file="$(arg user_config)"/>
+  </node>
+</launch>

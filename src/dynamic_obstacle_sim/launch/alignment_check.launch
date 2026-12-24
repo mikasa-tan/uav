@@ -1,0 +1,22 @@
+<launch>
+  <!-- Diagnostic only. Use the current calibration session and an already running static mapping stack. -->
+  <arg name="rviz" default="true"/>
+  <arg name="spawn_models" default="true"/>
+  <arg name="candidate" default="$(find dynamic_obstacle_sim)/config/alignment_candidate_20261028.yaml"/>
+
+  <rosparam command="load" file="$(arg candidate)" ns="/alignment_check/candidate_transform"/>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="alignment_candidate_tf"
+        args="/alignment_check/candidate_transform" output="screen" required="true"/>
+
+  <node pkg="dynamic_obstacle_sim" type="dynamic_obstacle_generator.py"
+        name="dynamic_obstacle_generator" output="screen" required="true" clear_params="true">
+    <rosparam command="load" file="$(find dynamic_obstacle_sim)/config/alignment_check.yaml"/>
+    <param name="spawn_models" value="$(arg spawn_models)" type="bool"/>
+  </node>
+
+  <include file="$(find dynamic_obstacle_sim)/launch/obstacle_frame_bridge.launch"/>
+  <node pkg="dynamic_obstacle_sim" type="obstacle_alignment_markers.py"
+        name="obstacle_alignment_markers" output="screen" required="true"/>
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="alignment_check_rviz"
+        args="-d $(find dynamic_obstacle_sim)/config/alignment_check.rviz"/>
+</launch>

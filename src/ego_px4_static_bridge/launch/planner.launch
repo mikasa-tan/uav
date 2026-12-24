@@ -1,0 +1,22 @@
+<launch>
+  <!-- Required generated CameraInfo YAML; do not use arbitrary intrinsics. -->
+  <arg name="camera_params"/>
+  <arg name="frame" default="map"/>
+  <arg name="export_voxels" default="false"/>
+  <arg name="planner_params" default="$(find ego_px4_static_bridge)/config/planner.yaml"/>
+  <node pkg="ego_planner" type="ego_planner_node" name="ego_planner_node" output="screen">
+    <remap from="/odom_world" to="/ego_bridge/odom"/>
+    <remap from="/grid_map/odom" to="/ego_bridge/odom"/>
+    <remap from="/grid_map/pose" to="/ego_bridge/camera_pose"/>
+    <remap from="/grid_map/depth" to="/ego_bridge/depth"/>
+    <remap from="/grid_map/cloud" to="/ego_bridge/unused_cloud"/>
+    <rosparam command="load" file="$(arg planner_params)"/>
+    <rosparam command="load" file="$(arg camera_params)"/>
+    <param name="grid_map/frame_id" value="$(arg frame)"/>
+    <param name="grid_map/export_voxels" value="$(arg export_voxels)" type="bool"/>
+  </node>
+  <node pkg="ego_planner" type="traj_server" name="traj_server" output="screen">
+    <remap from="/position_cmd" to="/planning/pos_cmd"/>
+    <param name="traj_server/time_forward" value="1.0"/>
+  </node>
+</launch>

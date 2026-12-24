@@ -1,0 +1,49 @@
+# 全局坐标系配置
+frame_id: world                  # ROS输出话题使用的参考坐标系，world世界坐标系
+gazebo_reference_frame: world    # Gazebo仿真内部参考坐标系，和上面保持一致
+update_rate: 50.0                # 障碍物运动逻辑更新频率，单位Hz，50Hz，每20ms更新一次障碍物状态
+publish_rate: 20.0               # ROS话题发布障碍物状态(位姿/速度)的频率，20Hz
+duration: 10.0                   # 单程时长：10秒；循环时往返一趟为20秒
+loop: false                      # false=单程结束后停在终点，true=沿原轨迹持续往返
+start_delay: 1.0                 # 仿真启动后，延迟1秒，障碍物才开始运动，给无人机/算法预留初始化时间
+
+# 观测噪声：模拟传感器测量误差，给障碍物位置、速度叠加高斯白噪声
+position_noise_std: [0.05, 0.05, 0.02]  # x,y,z轴位置噪声标准差[m]；xy平面噪声更大，z轴噪声小
+velocity_noise_std: [0.08, 0.08, 0.03]  # x,y,z轴速度噪声标准差 [m/s]
+
+# 障碍物列表，定义4个不同运动模式的动态障碍
+obstacles:
+  - id: 1                          # 障碍物唯一ID编号
+    model_name: dyn_crossing       # Gazebo中spawn的模型名称，Gazebo SDF模型名字
+    motion: crossing               # 运动模式：横向横穿运动
+    start: [4.0, -4.0, 0.8]        # 初始位置 [x,y,z] 单位m，障碍物离地0.8m
+    velocity: [0.0, 0.8, 0.0]      # 初始速度，只沿y轴正方向0.8m/s匀速直行
+    size: [0.6, 0.6, 1.6]          # 障碍物包围盒尺寸：长、宽、高[m]
+    radius: 0.91                   # 避障使用的等效碰撞球体半径，用于规划器碰撞检测
+
+  - id: 2
+    model_name: dyn_head_on        # 模型名：对向运动障碍物
+    motion: head_on                # 运动模式：相向迎面匀速运动
+    start: [9.0, 1.5, 0.8]
+    velocity: [-0.8, 0.0, 0.0]     # 沿x轴负方向0.8m/s，朝着原点方向迎面飞来
+    size: [0.6, 0.6, 1.6]
+    radius: 0.91
+
+  - id: 3
+    model_name: dyn_acceleration
+    motion: constant_acceleration  # 运动模式：恒定加速度运动（不是匀速）
+    start: [6.0, -4.0, 0.8]
+    velocity: [0.0, 0.2, 0.0]      # 初始y方向速度只有0.2 m/s
+    acceleration: [0.0, 0.18, 0.0] # y轴恒定加速度0.18 m/s²，物体越跑越快
+    size: [0.6, 0.6, 1.6]
+    radius: 0.91
+
+  - id: 4
+    model_name: dyn_sharp_turn
+    motion: sharp_turn             # 运动模式：急转运动，先直行，到指定时刻瞬间变速换向
+    start: [7.0, -3.0, 0.8]
+    velocity: [0.0, 0.8, 0.0]      # 前半段：沿y正方向0.8m/s直行
+    turn_time: 5.0                 # 障碍物开始运动后5秒执行急转弯
+    velocity_after: [-0.8, 0.0, 0.0] # 转弯之后速度：沿x负方向0.8m/s
+    size: [0.6, 0.6, 1.6]
+    radius: 0.91

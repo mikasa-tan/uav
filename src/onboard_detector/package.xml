@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>onboard_detector</name><version>0.1.0</version>
+  <description>Depth-only U-depth and spatial clustering with exact pixel provenance.</description>
+  <maintainer email="maintainer@example.com">EGO workspace maintainers</maintainer><license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <build_depend>message_generation</build_depend><exec_depend>message_runtime</exec_depend>
+  <depend>roscpp</depend><depend>sensor_msgs</depend><depend>geometry_msgs</depend>
+  <depend>std_msgs</depend><depend>cv_bridge</depend><depend>message_filters</depend>
+</package>

@@ -1,0 +1,26 @@
+<?xml version='1.0'?>
+<sdf version='1.5'>
+  <model name='iris_D435i'>
+
+    <include>
+      <uri>model://iris2_imu_bias_check</uri>  //引入model中的模型iris
+    </include>
+
+    <include>
+      <uri>model://D435i</uri>  //引入model中的模型D435i
+      <pose>0.12 0 0.02 1.5708 0 1.5708</pose>  //设置D435i模型的位置，分别是x y z yaw pitch roll
+    </include>
+    <joint name="D435i_joint" type="fixed">  //创建相机关节，类型为固定关节
+      <child>D435i::camera_link</child>  //关节的子关节为D435i的camera_link关节（camera_link关节在D435i文件夹的.sdf文件中定义）
+      <parent>iris::base_link</parent>  //关节的父关节为iris的base_link关节
+      <axis>
+        <xyz>0 0 0</xyz>
+        <limit>
+          <upper>0</upper>
+          <lower>0</lower>
+        </limit>
+      </axis>
+    </joint>
+
+  </model>
+</sdf>

@@ -1,5 +1,0 @@
-{"synthetic": "eligible", "issued": 2, "cancel": false, "odom": true, "events": []}
-{"synthetic": "stalled", "issued": 0, "cancel": true, "odom": false, "events": [{"event": "revoke", "reason": "odometry_clock_wait_timeout", "stamp": 10.0, "revision": 1}]}
-{"synthetic": "long_stall", "issued": 2, "cancel": false, "odom": false, "events": []}
-{"synthetic": "replacement", "issued": 0, "cancel": true, "odom": false, "events": [{"event": "revoke", "reason": "odometry_clock_wait_timeout", "stamp": 10.019, "revision": 1}]}
-{"synthetic": "snapshot_lag", "issued": 0, "cancel": true, "odom": false, "events": [{"event": "revoke", "reason": "odometry_clock_wait_timeout", "stamp": 10.024, "revision": 1}]}

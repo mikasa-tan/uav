@@ -1,0 +1,27 @@
+<launch>
+  <arg name="python_exec" default="python3"/>
+  <arg name="case" default="crossing"/>
+  <arg name="rviz" default="false"/>
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="candidate_demo_rviz"
+        args="-d $(find dynamic_obstacle_sim)/config/candidate_refinement.rviz"/>
+  <node pkg="dynamic_obstacle_sim" type="candidate_refiner_fixture.py" name="candidate_demo_fixture"
+        output="screen" required="true" clear_params="true">
+    <param name="case" value="$(arg case)"/>
+  </node>
+  <group ns="candidate_demo">
+    <include file="$(find dynamic_obstacle_sim)/launch/candidate_refinement.launch">
+      <arg name="python_exec" value="$(arg python_exec)"/>
+      <arg name="require_static" value="false"/>
+      <arg name="trajectory_topic" value="/candidate_demo_fixture/trajectory"/>
+      <arg name="input_topic" value="/candidate_demo_fixture/observations"/>
+      <arg name="prediction_topic" value="/candidate_demo/predictions"/>
+      <arg name="start_predictor" value="true"/>
+      <arg name="prediction_horizon" value="5.0"/>
+      <arg name="horizon" value="4.0"/>
+      <arg name="max_speed" value="3.0"/>
+      <arg name="max_acc" value="5.0"/>
+      <!-- All artificial inputs are defined in one map frame, without PX4 or TF. -->
+      <arg name="alignment_confirmed" value="true"/>
+    </include>
+  </group>
+</launch>

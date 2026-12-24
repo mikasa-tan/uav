@@ -224,8 +224,11 @@ class FailurePaths(unittest.TestCase):
         for crash in [True,False]:
             output=self.work/('exit'+str(crash)+'.json')
             flag=self.work/str(crash)
-            body="""import signal,os,time,resource
+            # Linux pipes core dumps to Apport even with RLIMIT_CORE=0. Keep
+            # this synthetic signal test independent of crash reporter latency.
+            body="""import signal,os,time,resource,ctypes
 resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+if ctypes.CDLL(None).prctl(4,0,0,0,0) != 0: raise RuntimeError('PR_SET_DUMPABLE')
 signal.signal(signal.SIGINT,lambda *a:os.kill(os.getpid(),11) if %r else None)
 open(%r,'w').close()
 time.sleep(3)"""%(crash,str(flag))

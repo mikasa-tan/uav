@@ -59,10 +59,14 @@ namespace ego_planner
 
     /* planning data */
     bool trigger_, have_target_, have_odom_, have_new_target_;
+    std::string planning_frame_;
+    bool shadow_single_plan_; // Private observer requests always start at measured odometry.
+    ros::Time shadow_request_stamp_;
     FSM_EXEC_STATE exec_state_;
     int continously_called_times_{0};
 
     Eigen::Vector3d odom_pos_, odom_vel_, odom_acc_; // odometry state
+    ros::Time acceleration_stamp_;
     Eigen::Quaterniond odom_orient_;
 
     Eigen::Vector3d init_pt_, start_pt_, start_vel_, start_acc_, start_yaw_; // start state

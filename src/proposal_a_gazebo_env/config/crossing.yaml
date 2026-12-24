@@ -1,0 +1,20 @@
+# 12 seconds, centre y=-2.4 -> +2.4; call restart after the vehicle is ready.
+# The generator's ground_truth and observation topics BOTH use publish_rate.
+frame_id: world
+gazebo_reference_frame: world
+update_rate: 100.0
+publish_rate: 20.0
+duration: 12.0
+loop: false
+start_delay: 3.0
+position_noise_std: [0.05, 0.05, 0.02]
+velocity_noise_std: [0.08, 0.08, 0.03]
+obstacles:
+  - id: 0
+    model_name: room_obstacle_0
+    motion: crossing
+    start: [3.0, -2.0, 0.8]
+    velocity: [0.0, 0.5, 0.0]
+    size: [0.6, 0.6, 1.6]
+    # 3D circumscribed-sphere radius, rounded upwards. It is conservative.
+    radius: 0.91

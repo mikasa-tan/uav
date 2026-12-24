@@ -1,0 +1,30 @@
+<launch>
+  <!-- Isolated development profile, inherited safety checks and CPU pools. -->
+  <include file="$(find dynamic_obstacle_sim)/launch/mvp04_open_active_sitl.launch">
+    <arg name="nominal_speed" value="1.5"/>
+    <arg name="nominal_acc" value="2.0"/>
+    <arg name="nominal_jerk" value="6.0"/>
+    <arg name="tracking_scale_cap" value="1.0"/>
+  </include>
+  <group ns="/ego_shadow/planner">
+    <param name="manager/max_vel" value="1.5"/>
+    <param name="manager/max_acc" value="2.0"/>
+    <param name="manager/max_jerk" value="6.0"/>
+    <param name="optimization/max_vel" value="1.5"/>
+    <param name="optimization/max_acc" value="2.0"/>
+    <param name="bspline/limit_vel" value="1.5"/>
+    <param name="bspline/limit_acc" value="2.0"/>
+  </group>
+  <group ns="/ego_shadow/dynamic_candidate_refiner">
+    <param name="high_speed_sitl" value="true"/>
+    <param name="max_speed" value="1.5"/>
+    <param name="max_acc" value="2.0"/>
+  </group>
+  <param name="/dynamic_traj_server/max_axis_speed" value="1.5"/>
+  <param name="/dynamic_traj_server/max_axis_acceleration" value="2.0"/>
+  <param name="/dynamic_traj_server/max_z_acceleration" value="1.0"/>
+  <param name="/dynamic_traj_server/max_axis_jerk" value="6.0"/>
+  <param name="/ego_offboard_bridge/max_command_speed" value="1.5"/>
+  <param name="/ego_offboard_bridge/max_command_acceleration" value="2.0"/>
+  <param name="/ego_offboard_bridge/max_z_acceleration" value="1.0"/>
+</launch>

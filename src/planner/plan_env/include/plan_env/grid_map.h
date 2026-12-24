@@ -1,9 +1,11 @@
 #ifndef _GRID_MAP_H
 #define _GRID_MAP_H
 
+#include <boost/shared_ptr.hpp>
 #include <Eigen/Eigen>
 #include <Eigen/StdVector>
 #include <cv_bridge/cv_bridge.h>
+#include <cstdint>
 #include <geometry_msgs/PoseStamped.h>
 #include <iostream>
 #include <random>
@@ -23,6 +25,9 @@
 #include <message_filters/time_synchronizer.h>
 
 #include <plan_env/raycast.h>
+#include <plan_env/object_occupancy.h>
+#include <plan_env/surface_evidence.h>
+namespace plan_env { template<class ContainerAllocator> struct DepthScene_; template<class ContainerAllocator> struct CollisionMap_; }
 
 #define logit(x) (log((x) / (1 - (x))))
 
@@ -75,7 +80,7 @@ struct MappingParameters {
   int local_map_margin_;
 
   /* visualization and computation time display */
-  double visualization_truncate_height_, virtual_ceil_height_, ground_height_;
+  double visualization_truncate_height_, ground_height_;
   bool show_occ_time_;
 
   /* active mapping */
@@ -182,6 +187,27 @@ public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
 private:
+  void depthSceneCallback(const boost::shared_ptr<const plan_env::DepthScene_<std::allocator<void>>>& scene);
+  void resetVoxel(int address);
+  bool occupiedCell(int address) const;
+  bool staticCell(int address) const;
+  bool visual_input_ = false, scene_valid_ = false, clear_free_rays_ = false;
+  ros::Subscriber scene_sub_;
+  cv::Mat object_labels_;
+  std::vector<int32_t> projected_owners_;
+  plan_env::ObjectOccupancy objects_;
+  plan_env::SurfaceEvidence surfaces_;
+  std::unordered_set<uint32_t> dynamic_ids_;
+  std::unordered_set<uint32_t> confirmed_dynamic_ids_;
+  uint64_t cleanup_revision_ = 0;
+  std::vector<uint32_t> retired_ids_;
+  std::vector<ros::Time> retired_stamps_;
+  std::vector<std::string> retired_reasons_;
+  std::vector<uint64_t> retired_sequences_;
+  std::string scene_session_;
+  uint64_t scene_sequence_ = 0;
+  uint64_t restored_object_voxels_ = 0;
+  uint64_t cleaned_object_voxels_ = 0;
   MappingParameters mp_;
   MappingData md_;
 
@@ -195,6 +221,8 @@ private:
   // update occupancy by raycasting
   void updateOccupancyCallback(const ros::TimerEvent& /*event*/);
   void visCallback(const ros::TimerEvent& /*event*/);
+  void snapshotCallback(const ros::TimerEvent& event);
+  bool snapshotInput(const ros::Time& depth, const ros::Time& pose, const std::string& frame);
 
   // main update process
   void projectDepthImage();
@@ -224,9 +252,27 @@ private:
   SynchronizerImageOdom sync_image_odom_;
 
   ros::Subscriber indep_cloud_sub_, indep_odom_sub_;
-  ros::Publisher map_pub_, map_inf_pub_;
+  ros::Publisher map_pub_, map_inf_pub_, static_map_pub_, pending_map_pub_;
   ros::Publisher unknown_pub_;
   ros::Timer occ_timer_, vis_timer_;
+  // Export is optional; no generated-message header leaks into downstream C++ targets.
+  ros::Publisher snapshot_pub_, map_timing_pub_, collision_pub_, collision_status_pub_;
+  ros::Subscriber collision_sub_;
+  bool external_collision_ = false;
+  uint64_t last_collision_revision_ = 0;
+  using CollisionSnapshot = boost::shared_ptr<const plan_env::CollisionMap_<std::allocator<void>>>;
+  CollisionSnapshot collision_input_;
+  void collisionCallback(const CollisionSnapshot& msg);
+  int externalOccupancy(const Eigen::Vector3d& pos) const;
+  ros::Timer snapshot_timer_;
+  double visual_sensor_max_ = 5.;
+  double last_fusion_ms_ = 0.;
+  double endpoint_fusion_ms_=0.,projection_ms_=0.,ray_fusion_ms_=0.,inflation_ms_=0.,visualization_ms_=0.;
+  bool snapshot_enabled_ = false, snapshot_epoch_invalid_ = false, snapshot_cloud_input_ = false;
+  ros::Time snapshot_pending_, snapshot_fused_, snapshot_last_clock_;
+  std::string snapshot_id_;
+  uint64_t snapshot_revision_ = 0;
+  std::vector<uint8_t> snapshot_hit_;
 
   //
   uniform_real_distribution<double> rand_noise_;
@@ -308,15 +354,17 @@ inline void GridMap::setOccupancy(Eigen::Vector3d pos, double occ) {
 }
 
 inline int GridMap::getOccupancy(Eigen::Vector3d pos) {
+  if (external_collision_) return externalOccupancy(pos);
   if (!isInMap(pos)) return -1;
 
   Eigen::Vector3i id;
   posToIndex(pos, id);
 
-  return md_.occupancy_buffer_[toAddress(id)] > mp_.min_occupancy_log_ ? 1 : 0;
+  return occupiedCell(toAddress(id)) ? 1 : 0;
 }
 
 inline int GridMap::getInflateOccupancy(Eigen::Vector3d pos) {
+  if (external_collision_) return externalOccupancy(pos);
   if (!isInMap(pos)) return -1;
 
   Eigen::Vector3i id;
@@ -326,11 +374,12 @@ inline int GridMap::getInflateOccupancy(Eigen::Vector3d pos) {
 }
 
 inline int GridMap::getOccupancy(Eigen::Vector3i id) {
+  if (external_collision_) { Eigen::Vector3d pos; indexToPos(id,pos); return externalOccupancy(pos); }
   if (id(0) < 0 || id(0) >= mp_.map_voxel_num_(0) || id(1) < 0 || id(1) >= mp_.map_voxel_num_(1) ||
       id(2) < 0 || id(2) >= mp_.map_voxel_num_(2))
     return -1;
 
-  return md_.occupancy_buffer_[toAddress(id)] > mp_.min_occupancy_log_ ? 1 : 0;
+  return occupiedCell(toAddress(id)) ? 1 : 0;
 }
 
 inline bool GridMap::isInMap(const Eigen::Vector3d& pos) {

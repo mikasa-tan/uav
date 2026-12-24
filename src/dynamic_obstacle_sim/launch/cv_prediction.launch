@@ -1,0 +1,13 @@
+<launch>
+  <arg name="input_topic" default="/dynamic_obstacles/map"/>
+  <arg name="frame" default="map"/>
+  <arg name="rviz" default="false"/>
+  <node pkg="dynamic_obstacle_sim" type="obstacle_cv_predictor.py" name="obstacle_cv_predictor"
+        output="screen" required="true" clear_params="true">
+    <rosparam command="load" file="$(find dynamic_obstacle_sim)/config/cv_prediction.yaml"/>
+    <param name="input_topic" value="$(arg input_topic)"/>
+    <param name="frame" value="$(arg frame)"/>
+  </node>
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="cv_prediction_rviz"
+        args="-d $(find dynamic_obstacle_sim)/config/cv_prediction.rviz"/>
+</launch>

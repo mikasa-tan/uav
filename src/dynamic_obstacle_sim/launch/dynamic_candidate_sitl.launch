@@ -1,0 +1,48 @@
+<launch>
+  <!-- Requires the existing calibrated MAVROS sensor bridge; no auto arm/mode change. -->
+  <arg name="python_exec" default="python3"/>
+  <arg name="optimized_pipeline" default="false"/>
+  <arg name="performance_trace" default="true"/>
+  <arg name="feasible_reference" default="false"/>
+  <arg name="execution_enabled" default="true"/>
+  <arg name="sensor_depth_max" default="5.0"/>
+  <arg name="alignment_confirmed" default="false"/>
+  <arg name="camera_params" default="$(find ego_px4_static_bridge)/config/camera_intrinsics.yaml"/>
+  <include file="$(find dynamic_obstacle_sim)/launch/visual_depth_shadow.launch">
+    <arg name="optimized_pipeline" value="$(arg optimized_pipeline)"/>
+    <arg name="performance_trace" value="$(arg performance_trace)"/>
+    <arg name="feasible_reference" value="$(arg feasible_reference)"/>
+    <arg name="python_exec" value="$(arg python_exec)"/>
+    <arg name="camera_params" value="$(arg camera_params)"/>
+    <arg name="alignment_confirmed" value="$(arg alignment_confirmed)"/>
+    <arg name="execution_enabled" value="$(arg execution_enabled)"/>
+    <arg name="sensor_depth_max" value="$(arg sensor_depth_max)"/>
+  </include>
+  <node pkg="ego_planner" type="traj_server" name="dynamic_traj_server" output="screen" required="true">
+    <param name="strict_candidate_mode" value="true"/>
+    <param name="require_execution_permit" value="true"/>
+    <param name="command_frame" value="map"/>
+    <param name="max_axis_speed" value="1.0"/>
+    <param name="max_axis_acceleration" value="1.0"/>
+    <param name="traj_server/time_forward" value="0.5"/>
+    <remap from="planning/bspline" to="/ego_shadow/dynamic_candidate_refiner/trajectory"/>
+    <remap from="~execution_permit" to="/ego_shadow/dynamic_candidate_refiner/execution_permit"/>
+    <remap from="~cancel_before_id" to="/ego_shadow/dynamic_candidate_refiner/cancel_before_id"/>
+    <remap from="~cancel_candidate_id" to="/ego_shadow/dynamic_candidate_refiner/cancel_candidate_id"/>
+    <remap from="/position_cmd" to="/ego_dynamic/position_cmd"/>
+  </node>
+  <node pkg="ego_px4_static_bridge" type="offboard_bridge.py" name="ego_offboard_bridge"
+        output="screen" required="true" launch-prefix="$(arg python_exec)">
+    <param name="planning_frame" value="map"/>
+    <param name="require_execution_permit" value="true"/>
+    <param name="use_velocity" value="true"/>
+    <param name="max_command_speed" value="1.0"/>
+    <param name="max_command_acceleration" value="1.0"/>
+    <param name="max_tracking_error" value="0.05"/>
+    <remap from="/planning/bspline" to="/ego_shadow/dynamic_candidate_refiner/trajectory"/>
+    <remap from="/planning/pos_cmd" to="/ego_dynamic/position_cmd"/>
+    <remap from="~execution_permit" to="/ego_shadow/dynamic_candidate_refiner/execution_permit"/>
+    <remap from="~cancel_before_id" to="/ego_shadow/dynamic_candidate_refiner/cancel_before_id"/>
+    <remap from="~cancel_candidate_id" to="/ego_shadow/dynamic_candidate_refiner/cancel_candidate_id"/>
+  </node>
+</launch>

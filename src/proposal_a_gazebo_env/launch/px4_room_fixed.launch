@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Gazebo Classic / ROS 1. The world must contain no aircraft. -->
+  <!-- Local PX4 include files and model availability still require checking. -->
+  <arg name="gui" default="true"/>
+  <arg name="interactive" default="true"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.2"/>
+
+
+  <!-- PX4 airframe selection. Keep iris for an Iris with added sensors. -->
+  <arg name="vehicle" default="iris"/>
+  <!-- Gazebo geometry/sensor model. Override sdf for nonstandard filenames. -->
+  <arg name="my_model" default="iris_fusion"/>
+  <arg name="sdf" default="$(find mavlink_sitl_gazebo)/models/$(arg my_model)/$(arg my_model).sdf"/>
+  <arg name="world" default="$(find proposal_a_gazebo_env)/worlds/visual_acceptance_room.world"/>
+
+  <param name="/use_sim_time" value="true"/>
+  <include file="$(find px4)/launch/mavros_posix_sitl_D435i.launch">
+    <arg name="vehicle" value="$(arg vehicle)"/>
+    <arg name="sdf" value="$(arg sdf)"/>
+    <arg name="world" value="$(arg world)"/>
+    <arg name="x" value="$(arg x)"/>
+    <arg name="y" value="$(arg y)"/>
+    <arg name="z" value="$(arg z)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="interactive" value="$(arg interactive)"/>
+  </include>
+</launch>

@@ -334,7 +334,7 @@ namespace ego_planner
     for (double t = tm; t <= tmp; t += 0.01)
     {
       Eigen::VectorXd vxd = vel.evaluateDeBoor(t);
-      double vn = vxd.norm();
+      double vn = vxd.cwiseAbs().maxCoeff(); // Per-axis speed statistics.
 
       mean_vel += vn;
       ++num;
@@ -360,7 +360,7 @@ namespace ego_planner
     for (double t = tm; t <= tmp; t += 0.01)
     {
       Eigen::VectorXd axd = acc.evaluateDeBoor(t);
-      double an = axd.norm();
+      double an = axd.cwiseAbs().maxCoeff(); // Per-axis acceleration statistics.
 
       mean_acc += an;
       ++num;

@@ -1,0 +1,12 @@
+<launch>
+    <!-- 启动python节点 -->
+    <node
+        pkg="proposal_a_gazebo_env"          
+        name="py_node"           
+        type="px4_keyboard_control.py"      
+        output="screen"          
+    >
+        <!-- 可选：传参数给python节点 -->
+        <!-- <param name="param1" value="10" /> -->
+    </node>
+</launch>

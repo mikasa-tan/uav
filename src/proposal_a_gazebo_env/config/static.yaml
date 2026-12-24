@@ -1,0 +1,19 @@
+# Same box, stationary at the centre, for mapping / static avoidance first.
+# This also stops publishing after duration; finish or restart before then.
+frame_id: world
+gazebo_reference_frame: world
+update_rate: 100.0
+publish_rate: 20.0
+duration: 600.0
+loop: false
+start_delay: 3.0
+position_noise_std: [0.0, 0.0, 0.0]
+velocity_noise_std: [0.0, 0.0, 0.0]
+obstacles:
+  - id: 0
+    model_name: room_obstacle_0
+    motion: constant_velocity
+    start: [0.0, 0.0, 0.8]
+    velocity: [0.0, 0.0, 0.0]
+    size: [0.6, 0.6, 1.6]
+    radius: 0.91

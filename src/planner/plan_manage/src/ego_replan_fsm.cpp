@@ -13,6 +13,8 @@ namespace ego_planner
 
     /*  fsm param  */
     nh.param("fsm/flight_type", target_type_, -1);
+    nh.param("fsm/shadow_single_plan", shadow_single_plan_, false);
+    nh.param<std::string>("grid_map/frame_id", planning_frame_, "map");
     nh.param("fsm/thresh_replan", replan_thresh_, -1.0);
     nh.param("fsm/thresh_no_replan", no_replan_thresh_, -1.0);
     nh.param("fsm/planning_horizon", planning_horizen_, -1.0);
@@ -108,16 +110,25 @@ namespace ego_planner
 
   void EGOReplanFSM::waypointCallback(const nav_msgs::PathConstPtr &msg)
   {
-    if (msg->poses[0].pose.position.z < -0.1)
+    if (!have_odom_)
       return;
+    if (msg->poses.empty() || msg->poses[0].pose.position.z < -0.1)
+      return;
+
+    if (shadow_single_plan_)
+    {
+      if (msg->header.frame_id != planning_frame_ || msg->header.stamp.isZero())
+        return;
+      shadow_request_stamp_ = msg->header.stamp;
+    }
 
     cout << "Triggered!" << endl;
     trigger_ = true;
     init_pt_ = odom_pos_;
 
     bool success = false;
-    end_pt_ << msg->poses[0].pose.position.x, msg->poses[0].pose.position.y, 1.0;
-    success = planner_manager_->planGlobalTraj(odom_pos_, odom_vel_, Eigen::Vector3d::Zero(), end_pt_, Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero());
+    end_pt_ << msg->poses[0].pose.position.x, msg->poses[0].pose.position.y, msg->poses[0].pose.position.z;
+    success = planner_manager_->planGlobalTraj(odom_pos_, odom_vel_, odom_acc_, end_pt_, Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero());
 
     visualization_->displayGoalPoint(end_pt_, Eigen::Vector4d(0, 0.5, 0.5, 1), 0.3, 0);
 
@@ -138,7 +149,7 @@ namespace ego_planner
       have_new_target_ = true;
 
       /*** FSM ***/
-      if (exec_state_ == WAIT_TARGET)
+      if (shadow_single_plan_ || exec_state_ == WAIT_TARGET)
         changeFSMExecState(GEN_NEW_TRAJ, "TRIG");
       else if (exec_state_ == EXEC_TRAJ)
         changeFSMExecState(REPLAN_TRAJ, "TRIG");
@@ -154,6 +165,9 @@ namespace ego_planner
 
   void EGOReplanFSM::odometryCallback(const nav_msgs::OdometryConstPtr &msg)
   {
+    if (shadow_single_plan_ && msg->header.frame_id != planning_frame_) return;
+    const Eigen::Vector3d previous_velocity=have_odom_ ? odom_vel_ : Eigen::Vector3d::Zero();
+    const double dt=(msg->header.stamp-acceleration_stamp_).toSec();
     odom_pos_(0) = msg->pose.pose.position.x;
     odom_pos_(1) = msg->pose.pose.position.y;
     odom_pos_(2) = msg->pose.pose.position.z;
@@ -162,7 +176,13 @@ namespace ego_planner
     odom_vel_(1) = msg->twist.twist.linear.y;
     odom_vel_(2) = msg->twist.twist.linear.z;
 
-    //odom_acc_ = estimateAcc( msg );
+    if (acceleration_stamp_.isZero() || dt<=0. || dt>.2) odom_acc_.setZero();
+    else if (dt>=.005) {
+      const Eigen::Vector3d measured=(odom_vel_-previous_velocity)/dt;
+      if (measured.allFinite() && measured.cwiseAbs().maxCoeff()<=5.)
+        odom_acc_=(1.-dt/(.1+dt))*odom_acc_+dt/(.1+dt)*measured;
+    }
+    acceleration_stamp_=msg->header.stamp;
 
     odom_orient_.w() = msg->pose.pose.orientation.w;
     odom_orient_.x() = msg->pose.pose.orientation.x;
@@ -244,7 +264,7 @@ namespace ego_planner
     {
       start_pt_ = odom_pos_;
       start_vel_ = odom_vel_;
-      start_acc_.setZero();
+      start_acc_=odom_acc_;
 
       // Eigen::Vector3d rot_x = odom_orient_.toRotationMatrix().block(0, 0, 3, 1);
       // start_yaw_(0)         = atan2(rot_x(1), rot_x(0));
@@ -257,6 +277,12 @@ namespace ego_planner
         flag_random_poly_init = true;
 
       bool success = callReboundReplan(true, flag_random_poly_init);
+      if (shadow_single_plan_)
+      {
+        have_target_ = false;
+        changeFSMExecState(WAIT_TARGET, "SHADOW");
+        break; // One response per request, no virtual execution or retry flood.
+      }
       if (success)
       {
 
@@ -376,6 +402,8 @@ namespace ego_planner
 
   void EGOReplanFSM::checkCollisionCallback(const ros::TimerEvent &e)
   {
+    if (shadow_single_plan_)
+      return; // This instance publishes proposals only; the controller's EGO is unchanged.
     LocalTrajData *info = &planner_manager_->local_data_;
     auto map = planner_manager_->grid_map_;
 
@@ -438,6 +466,8 @@ namespace ego_planner
       bspline.order = 3;
       bspline.start_time = info->start_time_;
       bspline.traj_id = info->traj_id_;
+      if (shadow_single_plan_)
+        bspline.traj_id = static_cast<int64_t>(shadow_request_stamp_.toNSec());
 
       Eigen::MatrixXd pos_pts = info->position_traj_.getControlPoint();
       bspline.pos_pts.reserve(pos_pts.cols());

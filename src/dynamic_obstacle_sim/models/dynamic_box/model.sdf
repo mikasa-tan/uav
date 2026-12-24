@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="dynamic_box">
+    <static>false</static>
+    <link name="body">
+      <gravity>false</gravity>
+      <kinematic>true</kinematic>
+      <inertial>
+        <mass>10.0</mass>
+        <inertia>
+          <ixx>2.0</ixx><iyy>2.0</iyy><izz>1.0</izz>
+          <ixy>0.0</ixy><ixz>0.0</ixz><iyz>0.0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><box><size>0.6 0.6 1.6</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>0.6 0.6 1.6</size></box></geometry>
+        <material>
+          <ambient>0.95 0.20 0.12 1.0</ambient>
+          <diffuse>0.95 0.20 0.12 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

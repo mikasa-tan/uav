@@ -1,0 +1,42 @@
+<launch>
+  <!-- ===========================================================================
+       动态障碍物生成 launch（mixed 场景）
+       - 障碍物运动信息从 config/mixed.yaml 加载
+       - 一个节点发布包含全部 5 个障碍物的数组，并持有
+         /dynamic_obstacles/restart 服务；请勿启动多份同名节点
+       - clear_params 在切换场景/参数时清理遗留的私有参数
+       =========================================================================== -->
+
+  <!-- 场景与复现 -->
+  <arg name="scenario"     default="mixed"/>
+  <arg name="seed"         default="42"/>
+  <arg name="episode"      default="0"/>
+  <arg name="spawn_models" default="true"/>
+
+  <!-- 一轮 episode 的时序（8 s 适配 12x10 m 房间；更长 episode 请核对路径不撞墙/货架） -->
+  <arg name="duration"     default="8.0"/>
+  <arg name="loop"         default="false"/>   <!-- true: 每轮 episode 边界把障碍物瞬移回起点 -->
+  <arg name="start_delay"  default="1.0"/>
+
+  <param name="/use_sim_time" value="true" type="bool"/>
+
+  <!-- 加载场景运动配置（障碍列表、噪声、频率等均在 yaml 中） -->
+  <node pkg="dynamic_obstacle_sim"
+        type="dynamic_obstacle_generator.py"
+        name="dynamic_obstacle_generator"
+        output="screen"
+        required="true"
+        clear_params="true">
+
+    <rosparam command="load"
+              file="$(find proposal_a_gazebo_env)/config/$(arg scenario).yaml"/>
+
+    <!-- CLI 覆盖：对 yaml 中的同名参数做运行时覆盖 -->
+    <param name="duration"     value="$(arg duration)"     type="double"/>
+    <param name="loop"        value="$(arg loop)"        type="bool"/>
+    <param name="start_delay" value="$(arg start_delay)" type="double"/>
+    <param name="seed"        value="$(arg seed)"        type="int"/>
+    <param name="episode"     value="$(arg episode)"     type="int"/>
+    <param name="spawn_models" value="$(arg spawn_models)" type="bool"/>
+  </node>
+</launch>

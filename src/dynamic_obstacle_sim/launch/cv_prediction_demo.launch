@@ -1,0 +1,18 @@
+<launch>
+  <!-- Parked vehicle, same localization session as the candidate alignment. -->
+  <arg name="candidate" default="$(find dynamic_obstacle_sim)/config/alignment_candidate_20261028.yaml"/>
+  <arg name="rviz" default="true"/>
+  <rosparam command="load" file="$(arg candidate)" ns="/cv_demo/candidate_transform"/>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="alignment_candidate_tf"
+        args="/cv_demo/candidate_transform" output="screen" required="true"/>
+  <node pkg="dynamic_obstacle_sim" type="dynamic_obstacle_generator.py" name="dynamic_obstacle_generator"
+        output="screen" required="true" clear_params="true">
+    <rosparam command="load" file="$(find dynamic_obstacle_sim)/config/cv_crossing_check.yaml"/>
+  </node>
+  <include file="$(find dynamic_obstacle_sim)/launch/obstacle_frame_bridge.launch"/>
+  <node pkg="dynamic_obstacle_sim" type="obstacle_alignment_markers.py"
+        name="obstacle_alignment_markers" output="screen"/>
+  <include file="$(find dynamic_obstacle_sim)/launch/cv_prediction.launch">
+    <arg name="rviz" value="$(arg rviz)"/>
+  </include>
+</launch>

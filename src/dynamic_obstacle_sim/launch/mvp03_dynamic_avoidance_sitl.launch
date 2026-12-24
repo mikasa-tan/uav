@@ -1,0 +1,56 @@
+<launch>
+  <arg name="desktop" default="$(optenv EGO_SITL_DESKTOP false)"/>
+  <!-- Simulation only. Research-MVP-03 dynamic avoidance closed-loop launch
+       using Config B (0.75/0.45/0.45, tracking_scale_cap=0.85) while retaining all
+       map/prediction/permit/ACK/submission/controller safety gates. -->
+  <arg name="use_view_yaw" default="false"/>
+  <arg name="forward_multi" default="true"/>
+  <arg name="known_braking" default="$(arg forward_multi)"/>
+  <arg name="mode" default="governed"/>
+  <arg name="nominal_speed" default="0.75"/>
+  <arg name="nominal_acc" default="0.60"/>
+  <arg name="nominal_jerk" default="0.60"/>
+  <arg name="tracking_scale_cap" default="0.85"/>
+  <include file="$(find dynamic_obstacle_sim)/launch/dynamic_candidate_sitl_full.launch">
+    <arg name="python_exec" value="/home/hanning/anaconda3/envs/planenv/bin/python"/>
+    <arg name="optimized_pipeline" value="true"/>
+    <arg name="performance_trace" value="true"/>
+    <arg name="feasible_reference" value="false"/>
+    <arg name="execution_enabled" value="true"/>
+    <arg name="start_generator" value="false"/>
+    <arg name="gui" value="$(arg desktop)"/>
+    <arg name="rviz" value="$(arg desktop)"/>
+  </include>
+  <param name="/ego_offboard_bridge/max_tracking_error" value="0.095"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_mode" value="$(arg mode)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/nominal_speed" value="$(arg nominal_speed)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/nominal_acc" value="$(arg nominal_acc)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/nominal_jerk" value="$(arg nominal_jerk)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_scale_cap" value="$(arg tracking_scale_cap)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_warning_pos" value="0.045"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_recovery_pos" value="0.085"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_warning_vel" value="0.12"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_recovery_vel" value="0.25"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_recovery_acc" value="0.5"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_handover_pos_bound" value="0.095"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/tracking_tube_handover" value="true"/>
+  <param name="/visual_depth_tracker/expiry_refresh" value="true"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/expiry_refresh" value="true"/>
+  <param name="/dynamic_traj_server/use_view_yaw" value="$(arg use_view_yaw)"/>
+  <param name="/dynamic_traj_server/forward_multi" value="$(arg forward_multi)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/use_view_yaw" value="$(arg use_view_yaw)"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/forward_multi" value="$(arg forward_multi)"/>
+  <param name="/visual_depth_tracker/forward_multi" value="$(arg forward_multi)"/>
+  <param name="/visual_depth_tracker/compact_observed_v5" value="true"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/known_braking" value="$(arg known_braking)"/>
+  <group if="$(arg known_braking)">
+    <param name="/ego_shadow/dynamic_candidate_refiner/compact_map" value="false"/>
+    <param name="/ego_shadow/dynamic_candidate_refiner/map_topic" value="/ego_shadow/voxel_snapshot"/>
+  </group>
+  <param name="/ego_shadow/dynamic_candidate_refiner/cautious_crossing" value="true"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/active_set_qp" value="true"/>
+  <param name="/ego_shadow/dynamic_candidate_refiner/cpu_affinity" value="0,1,2,3"/>
+  <param name="/ego_shadow/planner/manager/source_geometry_retime" value="true"/>
+  <param name="/ego_shadow/planner/optimization/lambda_collision" value="4.0"/>
+  <param name="/ego_shadow/planner/manager/control_points_distance" value="0.2"/>
+</launch>

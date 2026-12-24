@@ -1,0 +1,26 @@
+# All candidates are shadow outputs. This message never authorizes flight.
+std_msgs/Header header
+string status
+string reason
+int64 source_traj_id
+int64 candidate_traj_id
+bool candidate_generated
+bool dynamic_verified
+bool static_verified
+bool execution_authorized
+string map_id
+uint64 map_revision
+time map_stamp
+string static_reason
+uint32 corridor_count
+time prediction_stamp
+time candidate_start
+time candidate_end
+float64 baseline_clearance
+float64 clearance_lower_bound
+float64 speed_bound
+float64 acceleration_bound
+float64 endpoint_error
+float64 processing_ms
+uint32 qp_count
+string[] qp_status

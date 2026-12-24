@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>proposal_a_gazebo_env</name>
+  <version>0.1.0</version>
+  <description>Indoor room and obstacle configurations for the user's existing dynamic_obstacle_sim package.</description>
+  <maintainer email="maintainer@example.com">Proposal A workspace maintainer</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>dynamic_obstacle_sim</exec_depend>
+</package>

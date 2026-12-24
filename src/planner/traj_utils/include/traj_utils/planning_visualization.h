@@ -19,6 +19,7 @@ namespace ego_planner
   {
   private:
     ros::NodeHandle node;
+    std::string planning_frame_ = "map";
 
     ros::Publisher goal_point_pub;
     ros::Publisher global_list_pub;

@@ -1,9 +1,10 @@
 #include <Eigen/Eigen>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <plan_env/raycast.h>
 
-int signum(int x) {
+double signum(double x) {
   return x == 0 ? 0 : x < 0 ? -1 : 1;
 }
 
@@ -12,14 +13,8 @@ double mod(double value, double modulus) {
 }
 
 double intbound(double s, double ds) {
-  // Find the smallest positive t such that s+t*ds is an integer.
-  if (ds < 0) {
-    return intbound(-s, -ds);
-  } else {
-    s = mod(s, 1);
-    // problem is now s+t*ds = 1
-    return (1 - s) / ds;
-  }
+  if (ds == 0.) return std::numeric_limits<double>::infinity();
+  return ds < 0. ? (std::floor(s)-s)/ds : (std::floor(s)+1.-s)/ds;
 }
 
 void Raycast(const Eigen::Vector3d& start, const Eigen::Vector3d& end, const Eigen::Vector3d& min,
@@ -50,34 +45,31 @@ void Raycast(const Eigen::Vector3d& start, const Eigen::Vector3d& end, const Eig
   int endX = (int)std::floor(end.x());
   int endY = (int)std::floor(end.y());
   int endZ = (int)std::floor(end.z());
-  Eigen::Vector3d direction = (end - start);
-  double maxDist = direction.squaredNorm();
 
   // Break out direction vector.
-  double dx = endX - x;
-  double dy = endY - y;
-  double dz = endZ - z;
+  double dx = end.x() - start.x();
+  double dy = end.y() - start.y();
+  double dz = end.z() - start.z();
 
   // Direction to increment x,y,z when stepping.
-  int stepX = (int)signum((int)dx);
-  int stepY = (int)signum((int)dy);
-  int stepZ = (int)signum((int)dz);
+  int stepX = (int)signum(dx);
+  int stepY = (int)signum(dy);
+  int stepZ = (int)signum(dz);
 
   // See description above. The initial values depend on the fractional
   // part of the origin.
-  double tMaxX = intbound(start.x(), dx);
-  double tMaxY = intbound(start.y(), dy);
-  double tMaxZ = intbound(start.z(), dz);
+  double tMaxX = x == endX ? std::numeric_limits<double>::infinity() : intbound(start.x(), dx);
+  double tMaxY = y == endY ? std::numeric_limits<double>::infinity() : intbound(start.y(), dy);
+  double tMaxZ = z == endZ ? std::numeric_limits<double>::infinity() : intbound(start.z(), dz);
 
   // The change in t when taking a step (always positive).
-  double tDeltaX = ((double)stepX) / dx;
-  double tDeltaY = ((double)stepY) / dy;
-  double tDeltaZ = ((double)stepZ) / dz;
+  double tDeltaX = dx == 0. ? std::numeric_limits<double>::infinity() : ((double)stepX) / dx;
+  double tDeltaY = dy == 0. ? std::numeric_limits<double>::infinity() : ((double)stepY) / dy;
+  double tDeltaZ = dz == 0. ? std::numeric_limits<double>::infinity() : ((double)stepZ) / dz;
 
   // Avoids an infinite loop.
   if (stepX == 0 && stepY == 0 && stepZ == 0) return;
 
-  double dist = 0;
   while (true) {
     if (x >= min.x() && x < max.x() && y >= min.y() && y < max.y() && z >= min.z() && z < max.z()) {
       output[output_points_cnt](0) = x;
@@ -85,10 +77,6 @@ void Raycast(const Eigen::Vector3d& start, const Eigen::Vector3d& end, const Eig
       output[output_points_cnt](2) = z;
 
       output_points_cnt++;
-      dist = sqrt((x - start(0)) * (x - start(0)) + (y - start(1)) * (y - start(1)) +
-                  (z - start(2)) * (z - start(2)));
-
-      if (dist > maxDist) return;
 
       /*            if (output_points_cnt > 1500) {
                       std::cerr << "Error, too many racyast voxels." <<
@@ -108,18 +96,18 @@ void Raycast(const Eigen::Vector3d& start, const Eigen::Vector3d& end, const Eig
         // Update which cube we are now in.
         x += stepX;
         // Adjust tMaxX to the next X-oriented boundary crossing.
-        tMaxX += tDeltaX;
+        tMaxX = x == endX ? std::numeric_limits<double>::infinity() : tMaxX+tDeltaX;
       } else {
         z += stepZ;
-        tMaxZ += tDeltaZ;
+        tMaxZ = z == endZ ? std::numeric_limits<double>::infinity() : tMaxZ+tDeltaZ;
       }
     } else {
       if (tMaxY < tMaxZ) {
         y += stepY;
-        tMaxY += tDeltaY;
+        tMaxY = y == endY ? std::numeric_limits<double>::infinity() : tMaxY+tDeltaY;
       } else {
         z += stepZ;
-        tMaxZ += tDeltaZ;
+        tMaxZ = z == endZ ? std::numeric_limits<double>::infinity() : tMaxZ+tDeltaZ;
       }
     }
   }
@@ -153,43 +141,37 @@ void Raycast(const Eigen::Vector3d& start, const Eigen::Vector3d& end, const Eig
   int endX = (int)std::floor(end.x());
   int endY = (int)std::floor(end.y());
   int endZ = (int)std::floor(end.z());
-  Eigen::Vector3d direction = (end - start);
-  double maxDist = direction.squaredNorm();
 
   // Break out direction vector.
-  double dx = endX - x;
-  double dy = endY - y;
-  double dz = endZ - z;
+  double dx = end.x() - start.x();
+  double dy = end.y() - start.y();
+  double dz = end.z() - start.z();
 
   // Direction to increment x,y,z when stepping.
-  int stepX = (int)signum((int)dx);
-  int stepY = (int)signum((int)dy);
-  int stepZ = (int)signum((int)dz);
+  int stepX = (int)signum(dx);
+  int stepY = (int)signum(dy);
+  int stepZ = (int)signum(dz);
 
   // See description above. The initial values depend on the fractional
   // part of the origin.
-  double tMaxX = intbound(start.x(), dx);
-  double tMaxY = intbound(start.y(), dy);
-  double tMaxZ = intbound(start.z(), dz);
+  double tMaxX = x == endX ? std::numeric_limits<double>::infinity() : intbound(start.x(), dx);
+  double tMaxY = y == endY ? std::numeric_limits<double>::infinity() : intbound(start.y(), dy);
+  double tMaxZ = z == endZ ? std::numeric_limits<double>::infinity() : intbound(start.z(), dz);
 
   // The change in t when taking a step (always positive).
-  double tDeltaX = ((double)stepX) / dx;
-  double tDeltaY = ((double)stepY) / dy;
-  double tDeltaZ = ((double)stepZ) / dz;
+  double tDeltaX = dx == 0. ? std::numeric_limits<double>::infinity() : ((double)stepX) / dx;
+  double tDeltaY = dy == 0. ? std::numeric_limits<double>::infinity() : ((double)stepY) / dy;
+  double tDeltaZ = dz == 0. ? std::numeric_limits<double>::infinity() : ((double)stepZ) / dz;
 
   output->clear();
 
   // Avoids an infinite loop.
   if (stepX == 0 && stepY == 0 && stepZ == 0) return;
 
-  double dist = 0;
   while (true) {
     if (x >= min.x() && x < max.x() && y >= min.y() && y < max.y() && z >= min.z() && z < max.z()) {
       output->push_back(Eigen::Vector3d(x, y, z));
 
-      dist = (Eigen::Vector3d(x, y, z) - start).squaredNorm();
-
-      if (dist > maxDist) return;
 
       if (output->size() > 1500) {
         std::cerr << "Error, too many racyast voxels." << std::endl;
@@ -208,18 +190,18 @@ void Raycast(const Eigen::Vector3d& start, const Eigen::Vector3d& end, const Eig
         // Update which cube we are now in.
         x += stepX;
         // Adjust tMaxX to the next X-oriented boundary crossing.
-        tMaxX += tDeltaX;
+        tMaxX = x == endX ? std::numeric_limits<double>::infinity() : tMaxX+tDeltaX;
       } else {
         z += stepZ;
-        tMaxZ += tDeltaZ;
+        tMaxZ = z == endZ ? std::numeric_limits<double>::infinity() : tMaxZ+tDeltaZ;
       }
     } else {
       if (tMaxY < tMaxZ) {
         y += stepY;
-        tMaxY += tDeltaY;
+        tMaxY = y == endY ? std::numeric_limits<double>::infinity() : tMaxY+tDeltaY;
       } else {
         z += stepZ;
-        tMaxZ += tDeltaZ;
+        tMaxZ = z == endZ ? std::numeric_limits<double>::infinity() : tMaxZ+tDeltaZ;
       }
     }
   }
@@ -243,25 +225,25 @@ bool RayCaster::setInput(const Eigen::Vector3d& start,
   maxDist_ = direction_.squaredNorm();
 
   // Break out direction vector.
-  dx_ = endX_ - x_;
-  dy_ = endY_ - y_;
-  dz_ = endZ_ - z_;
+  dx_ = direction_.x();
+  dy_ = direction_.y();
+  dz_ = direction_.z();
 
   // Direction to increment x,y,z when stepping.
-  stepX_ = (int)signum((int)dx_);
-  stepY_ = (int)signum((int)dy_);
-  stepZ_ = (int)signum((int)dz_);
+  stepX_ = (int)signum(dx_);
+  stepY_ = (int)signum(dy_);
+  stepZ_ = (int)signum(dz_);
 
   // See description above. The initial values depend on the fractional
   // part of the origin.
-  tMaxX_ = intbound(start_.x(), dx_);
-  tMaxY_ = intbound(start_.y(), dy_);
-  tMaxZ_ = intbound(start_.z(), dz_);
+  tMaxX_ = x_ == endX_ ? std::numeric_limits<double>::infinity() : intbound(start_.x(), dx_);
+  tMaxY_ = y_ == endY_ ? std::numeric_limits<double>::infinity() : intbound(start_.y(), dy_);
+  tMaxZ_ = z_ == endZ_ ? std::numeric_limits<double>::infinity() : intbound(start_.z(), dz_);
 
   // The change in t when taking a step (always positive).
-  tDeltaX_ = ((double)stepX_) / dx_;
-  tDeltaY_ = ((double)stepY_) / dy_;
-  tDeltaZ_ = ((double)stepZ_) / dz_;
+  tDeltaX_ = dx_ == 0. ? std::numeric_limits<double>::infinity() : ((double)stepX_) / dx_;
+  tDeltaY_ = dy_ == 0. ? std::numeric_limits<double>::infinity() : ((double)stepY_) / dy_;
+  tDeltaZ_ = dz_ == 0. ? std::numeric_limits<double>::infinity() : ((double)stepZ_) / dz_;
 
   dist_ = 0;
 
@@ -302,18 +284,18 @@ bool RayCaster::step(Eigen::Vector3d& ray_pt) {
       // Update which cube we are now in.
       x_ += stepX_;
       // Adjust tMaxX to the next X-oriented boundary crossing.
-      tMaxX_ += tDeltaX_;
+      tMaxX_ = x_ == endX_ ? std::numeric_limits<double>::infinity() : tMaxX_+tDeltaX_;
     } else {
       z_ += stepZ_;
-      tMaxZ_ += tDeltaZ_;
+      tMaxZ_ = z_ == endZ_ ? std::numeric_limits<double>::infinity() : tMaxZ_+tDeltaZ_;
     }
   } else {
     if (tMaxY_ < tMaxZ_) {
       y_ += stepY_;
-      tMaxY_ += tDeltaY_;
+      tMaxY_ = y_ == endY_ ? std::numeric_limits<double>::infinity() : tMaxY_+tDeltaY_;
     } else {
       z_ += stepZ_;
-      tMaxZ_ += tDeltaZ_;
+      tMaxZ_ = z_ == endZ_ ? std::numeric_limits<double>::infinity() : tMaxZ_+tDeltaZ_;
     }
   }
 

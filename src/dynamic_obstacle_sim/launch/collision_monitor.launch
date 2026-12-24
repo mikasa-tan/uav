@@ -1,0 +1,18 @@
+<launch>
+  <arg name="trajectory_topic" default="/planning/bspline"/>
+  <arg name="prediction_topic" default="/dynamic_obstacles/predictions"/>
+  <!-- Unknown aircraft geometry and restarted localization: do not silently assume either. -->
+  <arg name="robot_radius" default="-1.0"/>
+  <arg name="alignment_confirmed" default="false"/>
+  <node pkg="dynamic_obstacle_sim" type="dynamic_collision_monitor.py" name="dynamic_collision_monitor"
+        output="screen" required="true" clear_params="true">
+    <param name="trajectory_topic" value="$(arg trajectory_topic)"/>
+    <param name="prediction_topic" value="$(arg prediction_topic)"/>
+    <param name="robot_radius" value="$(arg robot_radius)" type="double"/>
+    <param name="alignment_confirmed" value="$(arg alignment_confirmed)" type="bool"/>
+    <param name="margin" value="0.0"/>
+    <param name="horizon" value="1.0"/>
+    <param name="step" value="0.02"/>
+    <param name="max_age" value="0.2"/>
+  </node>
+</launch>
